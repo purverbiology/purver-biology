@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 14 Digestion Lab: Lion vs. Elephant</title>
+<meta name="claude:search" content="An interactive biology lab for high school students comparing lion and elephant digestion. Students cut beef proteins into amino acids, rebuild lion proteins while tracking kcal, zoom into cellulose to count bonds, build a savanna nitrogen cycle with drag-and-drop cards and arrows, then answer checkpoint questions. Progress saves in the browser and results can be copied into a worksheet.">
+<style>
+  :root {
+    --ink: #1d2433;
+    --muted: #4a5368;
+    --bg: #f6f4ee;
+    --card: #ffffff;
+    --line: #c9c4b6;
+    --accent: #1f5fa8;
+    --accent-ink: #ffffff;
+    --good: #1b6e3a;
+    --good-bg: #e4f4e8;
+    --bad: #a32222;
+    --bad-bg: #fbe7e5;
+    --warn-bg: #fff4d6;
+    --focus: #f2a900;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 17px; scroll-padding-bottom: 180px; scroll-padding-top: 20px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+    line-height: 1.5;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 8px; top: 8px; background: #fff; padding: 6px 10px; z-index: 50; }
+  header.top {
+    background: #24324a; color: #fff; padding: 8px 14px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  }
+  header.top h1 { font-size: 1.05rem; margin: 0; flex: 1 1 auto; }
+  .badge { background: #f2a900; color: #1d2433; border-radius: 999px; padding: 1px 10px; font-size: .8rem; font-weight: 700; }
+  nav.steps { background: #fff; border-bottom: 1px solid var(--line); }
+  nav.steps ol {
+    list-style: none; margin: 0 auto; padding: 6px 8px; max-width: 1000px;
+    display: flex; gap: 4px; overflow-x: auto;
+  }
+  nav.steps button {
+    border: 1px solid var(--line); background: #fff; border-radius: 999px;
+    padding: 4px 10px; cursor: pointer; white-space: nowrap; font-size: .85rem;
+    min-height: 36px;
+  }
+  nav.steps button[aria-current="step"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  nav.steps .tick { font-weight: 700; }
+  main { max-width: 1000px; margin: 0 auto; padding: 14px 14px 40px; }
+  h2 { font-size: 1.4rem; margin: .2em 0 .4em; }
+  h3 { font-size: 1.1rem; margin: 1em 0 .4em; }
+  p { margin: .4em 0 .7em; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin: 12px 0; }
+  .doc { background: #eef3fb; border-left: 5px solid var(--accent); padding: 8px 12px; border-radius: 6px; margin: 10px 0; }
+  .doc::before { content: "In your Google Doc: "; font-weight: 700; }
+  .btn {
+    background: var(--accent); color: var(--accent-ink); border: 2px solid var(--accent);
+    border-radius: 8px; padding: 7px 14px; cursor: pointer; min-height: 40px; font-weight: 600;
+  }
+  .btn.secondary { background: #fff; color: var(--accent); }
+  .btn.small { padding: 3px 10px; min-height: 32px; font-size: .9rem; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .spread { justify-content: space-between; }
+  .navrow { display: flex; justify-content: space-between; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+  .fb { border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
+  .fb.good { background: var(--good-bg); color: var(--good); border: 1px solid #9fd1ae; }
+  .fb.good::before { content: "✓ "; font-weight: 700; }
+  .fb.bad { background: var(--bad-bg); color: var(--bad); border: 1px solid #eab3ad; }
+  .fb.bad::before { content: "✗ "; font-weight: 700; }
+  .fb.info { background: var(--warn-bg); border: 1px solid #ecd48a; }
+  .fb.info::before { content: "💡 "; }
+  .tablewrap { overflow-x: auto; max-width: 100%; }
+  table.data { border-collapse: collapse; width: 100%; max-width: 560px; font-variant-numeric: tabular-nums; }
+  table.data th, table.data td { border: 1px solid var(--line); padding: 4px 8px; text-align: center; }
+  table.data th { background: #f0ede4; }
+  table.data tr.total td { font-weight: 700; background: #faf8f2; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* progress bar on start */
+  .progress { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
+  .progress div { border: 2px solid var(--line); border-radius: 8px; padding: 6px; text-align: center; font-size: .85rem; background: #fff; }
+  .progress div.done { border-color: var(--good); background: var(--good-bg); }
+  .progress .pct { display: block; font-weight: 700; font-size: 1rem; }
+  .meterbar { height: 12px; background: #e6e2d6; border-radius: 6px; overflow: hidden; margin-top: 4px; }
+  .meterbar > span { display: block; height: 100%; background: var(--good); }
+
+  /* amino acid tiles */
+  .aa {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 50px; height: 40px; padding: 0 6px; border-radius: 8px;
+    border: 2px solid rgba(0,0,0,.35); font-weight: 700; font-size: .85rem; letter-spacing: .02em;
+    color: #111; user-select: none; -webkit-user-select: none; touch-action: none;
+  }
+  .aa .pos { font-size: .65rem; font-weight: 600; opacity: .7; margin-right: 3px; }
+  .chain { display: flex; flex-wrap: wrap; align-items: center; row-gap: 8px; margin: 6px 0; }
+  .bond {
+    width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 50%; border: 2px dashed #6b6455; background: #fff; cursor: pointer; padding: 0;
+    font-size: 1rem; margin: 0 2px;
+  }
+  .bond:hover { background: #fff4d6; }
+  .bondline { width: 22px; height: 6px; background: #4a4438; border-radius: 3px; margin: 0 2px; }
+  .gap { width: 22px; text-align: center; color: #8a826f; font-weight: 700; margin: 0 2px; }
+  .aa.freed { opacity: .35; border-style: dashed; }
+  .chainhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
+  .chainhead h3 { margin: 0; }
+  .counter { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .predict input { width: 4.5em; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; }
+
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; }
+  .stat { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 6px 12px; min-width: 150px; }
+  .stat b { font-size: 1.3rem; display: block; font-variant-numeric: tabular-nums; }
+
+  .pile { display: flex; flex-wrap: wrap; gap: 6px; min-height: 48px; padding: 8px; background: #f2efe6; border: 2px dashed var(--line); border-radius: 10px; }
+  .pile .aa { cursor: grab; position: relative; }
+  .pile .aa .cnt { background: #fff; border-radius: 999px; padding: 0 6px; margin-left: 5px; font-size: .75rem; border: 1px solid rgba(0,0,0,.3); }
+  .pile .empty { color: var(--muted); font-style: italic; }
+  .pile button.aa { cursor: pointer; }
+  .pile button.aa:disabled { opacity: .3; cursor: default; }
+
+  /* Station 2 */
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .tabs button { border: 2px solid var(--line); background: #fff; border-radius: 8px; padding: 5px 10px; cursor: pointer; min-height: 40px; }
+  .tabs button[aria-selected="true"] { border-color: var(--accent); background: #e7eefa; font-weight: 700; }
+  .recipe { font-size: .85rem; color: var(--muted); word-spacing: 2px; }
+  .recipe .next { background: #ffe58a; color: #111; border-radius: 4px; padding: 0 3px; font-weight: 700; outline: 2px solid #b88a00; }
+  .slot {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 50px; height: 40px;
+    border: 2px dashed #9a937f; border-radius: 8px; color: #8a826f; font-size: .75rem; background: #fff;
+  }
+  .slot.nextslot { border-color: var(--accent); border-style: solid; background: #e7eefa; color: var(--accent); font-weight: 700; }
+  .slot.dragover, .nslot.dragover { outline: 4px solid var(--focus); }
+  .linkbtn { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; font-weight: 700; padding: 0; margin: 0 2px; }
+  .linkbtn:hover { background: #e7eefa; }
+  .energy { display: grid; grid-template-columns: max-content 1fr max-content; gap: 4px 10px; align-items: center; max-width: 620px; }
+  .energy .bar { height: 18px; background: #e6e2d6; border-radius: 6px; overflow: hidden; }
+  .energy .bar span { display: block; height: 100%; }
+  .energy .rel span { background: #c46a12; background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.25) 0 6px, transparent 6px 12px); }
+  .energy .use span { background: #1f5fa8; }
+  .energy .num { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; min-width: 6.5em; }
+
+  /* Station 3 */
+  .zoomnav { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .zoomnav button { border: 2px solid var(--line); background: #fff; border-radius: 8px; padding: 4px 10px; cursor: pointer; min-height: 38px; }
+  .zoomnav button[aria-current="true"] { border-color: var(--accent); background: #e7eefa; font-weight: 700; }
+  .zoomview { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; overflow: hidden; }
+  .zoomview svg { max-width: 100%; height: auto; max-height: 300px; }
+  .zoomin { animation: zoomin .45s ease-out; }
+  @keyframes zoomin { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .zoomin { animation: none; } }
+  .glcchain { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; row-gap: 10px; margin: 10px 0; }
+  .glc {
+    width: 64px; height: 56px; display: inline-flex; align-items: center; justify-content: center;
+    clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+    background: #7cb342; color: #102a00; font-weight: 700; font-size: .8rem;
+  }
+  .gbond { min-width: 40px; height: 34px; border: 2px dashed #555; border-radius: 999px; background: #fff; cursor: pointer; margin: 0 3px; font-weight: 700; padding: 0 4px; }
+  .gbond.counted { border-style: solid; background: #ffe58a; border-color: #8a6a00; }
+  .calc { display: grid; grid-template-columns: 1fr max-content; gap: 8px 10px; align-items: center; max-width: 560px; }
+  .calc input { width: 7em; padding: 4px 8px; border: 2px solid var(--line); border-radius: 6px; text-align: right; }
+  .calc .res { grid-column: 1 / -1; margin: 0; }
+  .choices { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+  .choices button { text-align: left; border: 2px solid var(--line); background: #fff; border-radius: 8px; padding: 7px 10px; cursor: pointer; }
+  .choices button:hover { border-color: var(--accent); }
+  .choices button.right { border-color: var(--good); background: var(--good-bg); }
+  .choices button.right::after { content: "  ✓ correct"; color: var(--good); font-weight: 700; }
+  .choices button.wrong { border-color: var(--bad); background: var(--bad-bg); }
+  .choices button.wrong::after { content: "  ✗ not this one"; color: var(--bad); font-weight: 700; }
+  .choices.inline { flex-direction: row; flex-wrap: wrap; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 6px; }
+  .legend span { border: 2px solid var(--line); border-radius: 8px; padding: 2px 10px; background: #fff; }
+
+  /* Station 4 */
+  .ncwrap { position: relative; }
+  .ncycle { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+  .band { position: relative; z-index: 1; padding: 22px 10px 14px; display: grid; gap: 26px 26px; }
+  .band .bandlabel { position: absolute; top: 3px; left: 10px; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #333; }
+  .band.air { background: linear-gradient(#cfe8fb, #e4f2fc); }
+  .band.land { background: linear-gradient(#f4e3a6, #ead38a); }
+  .band.soil { background: linear-gradient(#b98d63, #a27752); }
+  .band { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .band .nslot { grid-column: var(--col); grid-row: 1; }
+  .band.soil .bandlabel { color: #fff; }
+  .nslot {
+    position: relative; background: rgba(255,255,255,.93); border: 2px dashed #555; border-radius: 10px;
+    padding: 6px 8px; min-height: 84px; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 4px;
+    width: 100%;
+  }
+  .ncycle.arrowmode .nslot { min-height: 0; justify-content: center; }
+  .ncycle.arrowmode .band { gap: 46px 34px; padding-bottom: 22px; }
+  .nslot .clue { font-size: .78rem; color: #333; line-height: 1.3; }
+  .nslot .filled { font-weight: 700; background: #24324a; color: #fff; border-radius: 6px; padding: 2px 6px; font-size: .88rem; }
+  .nslot .ph { font-size: .8rem; color: #777; font-style: italic; }
+  .nslot.ok { border: 3px solid var(--good); }
+  .nslot.ok .filled::after { content: " ✓"; }
+  .nslot.no { border: 3px solid var(--bad); }
+  .nslot.no .filled::after { content: " ✗"; }
+  .nslot.from { outline: 4px solid var(--focus); }
+  .nslot .tag { position: absolute; top: -10px; right: 6px; background: var(--focus); color: #111; font-size: .7rem; font-weight: 700; padding: 0 6px; border-radius: 999px; }
+  svg.arrows { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+  .bankwrap { position: sticky; bottom: 0; z-index: 5; background: var(--bg); padding: 4px 0 6px; box-shadow: 0 -6px 10px -6px rgba(0,0,0,.25); }
+  .bankwrap h3 { margin: 4px 0; }
+  .bank { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: #fff; border: 2px dashed var(--line); border-radius: 10px; min-height: 50px; }
+  .ncard { background: #24324a; color: #fff; border: 2px solid #24324a; border-radius: 8px; padding: 6px 10px; cursor: grab; font-weight: 600; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .ncard[aria-pressed="true"] { background: var(--focus); color: #111; border-color: #8a6a00; }
+  .arrowlist { list-style: none; padding: 0; margin: 6px 0; }
+  .arrowlist li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid #eee; }
+  .arrowlist .txt { flex: 0 1 auto; }
+  .arrowlist .st { font-weight: 700; min-width: 1.2em; }
+  .arrowlist .ok { color: var(--good); }
+  .arrowlist .no { color: var(--bad); }
+  .arrowlist .why { flex-basis: 100%; font-size: .85rem; color: var(--bad); padding-left: 1.8em; }
+  select { padding: 5px 6px; border: 2px solid var(--line); border-radius: 6px; background: #fff; max-width: 100%; }
+
+  .ghost { position: fixed; pointer-events: none; z-index: 1000; opacity: .9; transform: translate(-50%, -60%) scale(1.08); box-shadow: 0 6px 16px rgba(0,0,0,.3); }
+
+  /* Station 5 */
+  .q { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 10px 12px; margin: 12px 0; }
+  .q h3 { margin-top: 0; font-size: 1rem; }
+  .q.challenge { border: 2px solid #f2a900; }
+  .q.challenge h3::before { content: "Challenge ★ "; color: #8a5d00; }
+
+  .modalback { position: fixed; inset: 0; background: rgba(20,24,35,.55); z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 14px; }
+  .modalback[hidden] { display: none; }
+  .modal { background: #fff; border-radius: 12px; padding: 16px 18px; max-width: 440px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .modal h2 { margin-top: 0; }
+  .cyclepic { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; margin-top: 8px; }
+  textarea.results { width: 100%; min-height: 220px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; }
+
+  @media (max-width: 720px) {
+    html { font-size: 16px; }
+    .band { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; }
+    .band .nslot { grid-column: auto; grid-row: auto; }
+    .band.air .nslot { grid-column: 1 / -1; justify-self: center; max-width: 280px; }
+    .progress { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .progress div { font-size: .72rem; padding: 4px 2px; }
+    .stat { min-width: 0; flex: 1 1 45%; }
+    .aa, .slot { min-width: 44px; height: 38px; font-size: .78rem; }
+    .bond, .linkbtn { width: 32px; height: 32px; }
+  }
+  @media (max-width: 420px) {
+    table.data th, table.data td { padding: 3px 4px; font-size: .85rem; }
+    main { padding: 10px 8px 30px; }
+    .band { padding: 22px 6px 12px; }
+    .nslot { padding: 5px; }
+    .nslot .clue { font-size: .72rem; }
+    .energy { grid-template-columns: 1fr max-content; }
+    .energy .bar { grid-column: 1 / -1; order: 3; }
+  }
+  @media print { nav.steps, .navrow, header.top .btn { display: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the activity</a>
+<header class="top">
+  <h1>Lesson 14 Digestion Lab: Lion vs. Elephant</h1>
+  <span id="modeBadge" class="badge" hidden>Challenge questions on</span>
+  <button type="button" class="btn small secondary" id="startOver">Start over</button>
+</header>
+<nav class="steps" aria-label="Lab screens"><ol id="stepNav"></ol></nav>
+<main id="main" tabindex="-1"></main>
+<div id="live" class="sr" aria-live="polite"></div>
+<div id="confirmBox" class="modalback" hidden>
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h2 id="confirmTitle">Start over?</h2>
+    <p id="confirmText">This erases all your progress in the Digestion Lab on this computer. Your Google Doc is not affected.</p>
+    <div class="row" style="justify-content:flex-end">
+      <button type="button" class="btn secondary" id="confirmNo">Keep my progress</button>
+      <button type="button" class="btn" id="confirmYes" style="background:#a32222;border-color:#a32222">Erase and start over</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ------------------------------------------------------------------
+     CONTENT DATA (from the Lesson 14 spec, packet page 45)
+     ------------------------------------------------------------------ */
+  var KCAL_PER_BOND = 10;
+  var CELLULOSE_SCALE = 100;
+
+  var LION = [
+    { id: "muscle",    name: "Muscle",         seq: "LYS LYS SER GLU VAL VAL VAL SER ASN ILE CYS HIS PRO ALA PRO THR" },
+    { id: "collagen",  name: "Collagen (skin)", seq: "GLU ALA ALA GLU LEU SER ARG VAL PRO LYS PRO GLY LYS SER ASN" },
+    { id: "fur",       name: "Fur",            seq: "LYS PHE GLU HIS VAL VAL PHE VAL VAL LEU PRO ARG LYS HIS" },
+    { id: "transport", name: "Cell transport", seq: "THR PRO GLU THR PHE LYS VAL LEU PRO LYS LEU VAL" }
+  ].map(function (p) { p.seq = p.seq.split(" "); return p; });
+
+  // The same 57 amino acids, shuffled once into chains of 16, 14, 14 and 13.
+  var BEEF = [
+    ["PRO","LYS","ALA","PHE","SER","PHE","VAL","LEU","HIS","ALA","VAL","THR","HIS","SER","LYS","HIS"],
+    ["ILE","CYS","PRO","GLY","VAL","LYS","LYS","ASN","SER","VAL","PRO","PRO","VAL","LEU"],
+    ["GLU","LYS","VAL","ALA","PHE","LYS","LYS","LYS","THR","GLU","ARG","PRO","VAL","LEU"],
+    ["PRO","VAL","LEU","SER","PRO","GLU","GLU","ARG","GLU","ASN","VAL","VAL","THR"]
+  ];
+
+  var AA_NAMES = {
+    ALA: "alanine", ARG: "arginine", ASN: "asparagine", CYS: "cysteine", GLU: "glutamic acid",
+    GLY: "glycine", HIS: "histidine", ILE: "isoleucine", LEU: "leucine", LYS: "lysine",
+    PHE: "phenylalanine", PRO: "proline", SER: "serine", THR: "threonine", VAL: "valine"
+  };
+  var AA_COLORS = {
+    ALA: "#f9d5a7", ARG: "#a9c8f5", ASN: "#c7ecd0", CYS: "#fff09a", GLU: "#f7b3b3",
+    GLY: "#e3e3e3", HIS: "#c9b8f0", ILE: "#b9e6a1", LEU: "#9fdcc9", LYS: "#8fc1f0",
+    PHE: "#e8c19b", PRO: "#f4c6e6", SER: "#ffd38a", THR: "#d8e98f", VAL: "#a6e3e9"
+  };
+
+  // Self-check of the data: the beef pile must hold exactly what the lion recipes need.
+  (function verify() {
+    function tally(list) { var t = {}; list.forEach(function (a) { t[a] = (t[a] || 0) + 1; }); return t; }
+    var a = tally([].concat.apply([], BEEF)), b = tally([].concat.apply([], LION.map(function (p) { return p.seq; })));
+    var keys = Object.keys(a).concat(Object.keys(b));
+    for (var i = 0; i < keys.length; i++) if (a[keys[i]] !== b[keys[i]]) { console.error("Data mismatch for " + keys[i]); }
+  })();
+
+  var NC_CARDS = [
+    { id: "n2",    name: "Nitrogen gas (N₂)" },
+    { id: "fix",   name: "Nitrogen-fixing bacteria" },
+    { id: "nod",   name: "Root nodules" },
+    { id: "nit",   name: "Soil nitrates" },
+    { id: "dec",   name: "Decomposers" },
+    { id: "grass", name: "Grass" },
+    { id: "term",  name: "Termites" },
+    { id: "ele",   name: "Elephant" },
+    { id: "lion",  name: "Lion" }
+  ];
+  // Slots: band, and the clue shown in the empty slot. The correct card id equals the slot id.
+  var NC_SLOTS = [
+    { id: "n2",    band: "air",  col: 3, clue: "Makes up 78% of the air. Plants and animals cannot use it directly." },
+    { id: "term",  band: "land", col: 1, clue: "Insects that eat dead grass and wood. Microbes in their gut digest the cellulose." },
+    { id: "grass", band: "land", col: 2, clue: "Producer. Its roots absorb nitrogen compounds and it builds plant proteins." },
+    { id: "ele",   band: "land", col: 4, clue: "Large herbivore. Gets nitrogen from the proteins in the plants it eats." },
+    { id: "lion",  band: "land", col: 5, clue: "Carnivore. Gets nitrogen from the proteins in the animals it eats." },
+    { id: "nod",   band: "soil", col: 2, clue: "Swellings on the roots of legumes (like acacia trees) where bacteria live." },
+    { id: "fix",   band: "soil", col: 3, clue: "Microbes that change N₂ from the air into ammonium." },
+    { id: "nit",   band: "soil", col: 4, clue: "Nitrogen compounds dissolved in soil water that plant roots can absorb." },
+    { id: "dec",   band: "soil", col: 5, clue: "Bacteria and fungi that break down dung and dead bodies, returning nitrogen to the soil." }
+  ];
+  var NC_NAME = {}; NC_CARDS.forEach(function (c) { NC_NAME[c.id] = c.name; });
+  var WRONG_PLACE = {
+    n2: "Nitrogen gas is in the air, not in a living thing or in the soil.",
+    fix: "Nitrogen-fixing bacteria live free in the soil and change N₂ gas into a form plants can use.",
+    nod: "Root nodules are the swellings on legume roots where nitrogen-fixing bacteria live.",
+    nit: "Soil nitrates are the dissolved nitrogen compounds that plant roots absorb.",
+    dec: "Decomposers break down waste and dead bodies and return nitrogen to the soil.",
+    grass: "Grass is the producer that absorbs nitrates from the soil.",
+    term: "Termites eat dead plant material; microbes in their gut help digest it.",
+    ele: "The elephant is the large herbivore.",
+    lion: "The lion is the carnivore."
+  };
+  // Required arrows. Each group needs at least one of its options.
+  var NC_REQUIRED = [
+    { any: [["n2", "fix"]], hint: "Which living thing takes N₂ out of the air?" },
+    { any: [["n2", "nod"]], hint: "The bacteria in the root nodules also take N₂ from the air." },
+    { any: [["fix", "nit"]], hint: "What do the free-living soil bacteria turn N₂ into?" },
+    { any: [["nod", "grass"], ["nod", "nit"]], hint: "Where does the nitrogen fixed in the root nodules go?" },
+    { any: [["nit", "grass"]], hint: "How does nitrogen get from the soil into a plant?" },
+    { any: [["grass", "ele"]], hint: "Where does the elephant get its nitrogen?" },
+    { any: [["grass", "term"]], hint: "Where do termites get their nitrogen?" },
+    { any: [["ele", "lion"]], hint: "Where does the lion get its nitrogen?" },
+    { any: [["ele", "dec"]], hint: "What happens to the elephant's dung?" },
+    { any: [["lion", "dec"]], hint: "What happens to the lion's waste and, someday, its body?" },
+    { any: [["dec", "nit"]], hint: "How do decomposers return nitrogen to the soil?" }
+  ];
+  var NC_OK_EXTRA = [["term", "dec"], ["grass", "dec"], ["term", "nit"], ["nit", "n2"], ["fix", "grass"]];
+  function arrowWhy(f, t) {
+    if (isRequired(t, f)) return "This arrow points the wrong way. Nitrogen moves from " + NC_NAME[t] + " to " + NC_NAME[f] + ".";
+    if (t === "n2") return "Only special soil bacteria return nitrogen to the air; that is not one of the steps in this diagram.";
+    if (f === "n2") return "Animals and plants cannot use nitrogen gas directly. Only nitrogen-fixing bacteria (free in the soil or in root nodules) can.";
+    if (t === "lion") return "The lion is a carnivore. It gets nitrogen only by eating herbivores.";
+    if (t === "ele" || t === "term") return NC_NAME[t] + " gets nitrogen by eating plants, not from " + NC_NAME[f] + ".";
+    if (t === "grass") return "Grass absorbs nitrogen through its roots from soil nitrates.";
+    if (f === "lion" || f === "ele") return "Nitrogen leaves an animal in waste or when it dies, and goes to the decomposers.";
+    if (f === "nit") return "Soil nitrates are absorbed by plant roots.";
+    return "Nitrogen does not move directly from " + NC_NAME[f] + " to " + NC_NAME[t] + " in this cycle.";
+  }
+
+  var CHECKPOINT = [
+    { id: "c1", q: "Enzymes in the lion's small intestine cut every peptide bond in a beef protein. What is left that can be absorbed into the blood?",
+      opts: ["Smaller proteins that still have some bonds", "Single amino acids", "Glucose molecules", "Nitrogen gas"], a: 1,
+      why: ["Partly cut proteins are still too big to absorb. Digestion keeps going until every bond is cut.",
+            "Right. Each cut leaves amino acids, which are small enough to pass into the blood.",
+            "Glucose comes from carbohydrates like starch and cellulose, not from protein.",
+            "Digestion does not release nitrogen gas. The nitrogen stays inside the amino acids."] },
+    { id: "c2", q: "Your Table 1 total (energy released) and Table 2 total (energy used) were both 530 kcal. What is the best conclusion?",
+      opts: ["Protein gives a lion a big energy gain", "A lion's body uses protein mostly as building material", "Protein has no use for a lion", "Building proteins releases energy"], a: 1,
+      why: ["Released minus used is about 0 kcal, so there is no big gain.",
+            "Right. Almost all the energy released is spent rebuilding, so the amino acids are mainly used to build the lion's own proteins.",
+            "The lion needs the amino acids to build muscle, collagen, fur and transport proteins.",
+            "In the model, forming a bond uses 10 kcal; it does not release energy."] },
+    { id: "c3", q: "A real cellulose molecule has about 500 bonds. Using the model rule (10 kcal per bond), about how much energy does one molecule hold?",
+      opts: ["50 kcal", "500 kcal", "5,000 kcal", "50,000 kcal"], a: 2,
+      why: ["That is only 5 bonds' worth. Use the real molecule (500 bonds).",
+            "500 is the number of bonds, not the energy. Multiply by 10 kcal per bond.",
+            "Right. 500 bonds × 10 kcal = 5,000 kcal, far more than the near-zero net gain from protein.",
+            "That would need 5,000 bonds. Check your multiplication."] },
+    { id: "c4", q: "An elephant needs to make new collagen for its skin every few weeks. Why can't it build collagen from cellulose alone?",
+      opts: ["Cellulose has no carbon", "Cellulose is too long", "Cellulose has no nitrogen, and every amino acid needs nitrogen", "Elephants cannot digest anything"], a: 2,
+      why: ["Cellulose is full of carbon. Look at Station 3, step 4.",
+            "Length is not the problem; long chains can be broken down.",
+            "Right. Cellulose is only C, H and O. The nitrogen has to come from somewhere else.",
+            "Elephants digest plants slowly, with help from gut microbes."] },
+    { id: "c5", q: "Which path shows how a nitrogen atom could end up in a lion's muscle?",
+      opts: ["Air → lion's lungs → muscle",
+             "Air → nitrogen-fixing bacteria → soil nitrates → grass → zebra → lion",
+             "Soil → lion → grass → zebra",
+             "Air → grass leaves → lion"], a: 1,
+      why: ["Animals breathe in N₂ but cannot use it; it is breathed back out.",
+            "Right. Bacteria fix it, plants absorb it, herbivores eat the plants, and the lion eats the herbivore.",
+            "Lions do not take in nitrogen from soil, and arrows go from food to eater.",
+            "Plants cannot use N₂ from the air, and lions do not eat grass."] }
+  ];
+  var CHALLENGE = [
+    { id: "x1", q: "Elephants cannot make the enzyme (cellulase) that breaks the bonds in cellulose. How do they still get energy from it?",
+      opts: ["They chew it so well that the bonds break", "Microbes in their long hindgut break the cellulose down, and both the microbes and the elephant benefit", "Their stomach acid breaks cellulose quickly", "They don't; elephants get all their energy from fruit"], a: 1,
+      why: ["Chewing is mechanical digestion. It makes pieces smaller but does not break the chemical bonds.",
+            "Right. This is mutualism: the microbes get food and a home, the elephant gets energy it could not get alone. It is also why its digestive tract is so long.",
+            "Stomach acid does not break cellulose bonds.",
+            "Grass and leaves are most of an elephant's diet."] },
+    { id: "x2", q: "In this model, protein gives a lion about 0 kcal net. Lions are still very active. Which food molecule in meat is a likely energy source?",
+      opts: ["Fat", "Cellulose", "DNA", "Nitrogen gas"], a: 0,
+      why: ["Right. Fat stores a lot of energy and is not needed as building material, so lions can use it for energy.",
+            "Meat contains no cellulose; only plants have it.",
+            "DNA is a small part of meat and is not a major energy source.",
+            "Animals cannot use nitrogen gas."] },
+    { id: "x3", q: "A farmer grew corn in the same field three years in a row, and the new corn is small and yellow. What would best help next year?",
+      opts: ["Plant corn closer together", "Plant soybeans, whose root nodules have nitrogen-fixing bacteria", "Water the corn twice as much", "Remove all decomposers from the soil"], a: 1,
+      why: ["More corn would use up nitrogen even faster.",
+            "Right. Crop rotation with a legume puts usable nitrogen back into the soil.",
+            "Water does not replace missing nitrogen.",
+            "Decomposers return nitrogen to the soil; removing them would make it worse."] }
+  ];
+
+  /* ------------------------------------------------------------------
+     SETTINGS, STATE AND STORAGE
+     ------------------------------------------------------------------ */
+  var params = new URLSearchParams(location.search);
+  var ADVANCED = params.get("advanced") === "1" || params.get("advanced") === "true";
+  var KEY = "lesson14-digestion-lab-v1";
+  var SCREENS = [
+    { id: "start", label: "Start" },
+    { id: "s1", label: "1 Break it down" },
+    { id: "s2", label: "2 Build it up" },
+    { id: "s3", label: "3 Elephant cellulose" },
+    { id: "s4", label: "4 Nitrogen cycle" },
+    { id: "s5", label: "5 Checkpoint" },
+    { id: "finish", label: "Finish" }
+  ];
+
+  function freshState() {
+    return {
+      v: 1, screen: "start",
+      s1: { cuts: BEEF.map(function (c) { return c.slice(1).map(function () { return false; }); }), pred: BEEF.map(function () { return ""; }) },
+      s2: { active: 0, placed: LION.map(function () { return []; }), links: LION.map(function (p) { return p.seq.slice(1).map(function () { return false; }); }), wrong: 0 },
+      s3: { step: 0, elemWrong: [], marks: [false, false, false, false, false], inp: { model: "", real: "", kcal: "" }, ok: { model: false, real: false, kcal: false }, shown: false, elem: null },
+      s4: { place: {}, placeChecked: false, placeOk: false, arrows: [], arrowsChecked: false, arrowsOk: false },
+      s5: {}
+    };
+  }
+  var memStore = null;
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) { var s = JSON.parse(raw); if (s && s.v === 1) return mergeState(freshState(), s); }
+    } catch (e) { /* storage blocked (e.g. some embeds); fall back to memory */ }
+    return freshState();
+  }
+  function mergeState(base, saved) {
+    Object.keys(base).forEach(function (k) {
+      if (saved[k] === undefined) return;
+      // Objects with fixed keys are merged; open-ended maps (like {} for answers) are taken as saved.
+      if (base[k] && typeof base[k] === "object" && !Array.isArray(base[k]) && Object.keys(base[k]).length) base[k] = mergeState(base[k], saved[k] || {});
+      else base[k] = saved[k];
+    });
+    return base;
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { memStore = JSON.stringify(S); }
+  }
+  var S = load();
+
+  /* ------------------------------------------------------------------
+     DERIVED VALUES
+     ------------------------------------------------------------------ */
+  function cutsIn(c) { return S.s1.cuts[c].filter(Boolean).length; }
+  function totalCuts() { var t = 0; for (var c = 0; c < BEEF.length; c++) t += cutsIn(c); return t; }
+  function totalBondsBeef() { return BEEF.reduce(function (s, c) { return s + c.length - 1; }, 0); }
+  function chainDone(c) { return cutsIn(c) === BEEF[c].length - 1; }
+  function freed(c, i) {
+    var cuts = S.s1.cuts[c], n = BEEF[c].length;
+    return (i === 0 || cuts[i - 1]) && (i === n - 1 || cuts[i]);
+  }
+  function linksIn(p) { return S.s2.links[p].filter(Boolean).length; }
+  function totalLinks() { var t = 0; for (var p = 0; p < LION.length; p++) t += linksIn(p); return t; }
+  function proteinDone(p) { return S.s2.placed[p].length === LION[p].seq.length && linksIn(p) === LION[p].seq.length - 1; }
+  function pileCounts() {
+    var t = {};
+    for (var c = 0; c < BEEF.length; c++) for (var i = 0; i < BEEF[c].length; i++) if (freed(c, i)) t[BEEF[c][i]] = (t[BEEF[c][i]] || 0) + 1;
+    S.s2.placed.forEach(function (list) { list.forEach(function (a) { t[a] = (t[a] || 0) - 1; }); });
+    return t;
+  }
+  function pileTotal() { var t = pileCounts(), n = 0; Object.keys(t).forEach(function (k) { n += t[k]; }); return n; }
+  var DONE = {
+    s1: function () { return totalCuts() === totalBondsBeef(); },
+    s2: function () { return LION.every(function (p, i) { return proteinDone(i); }); },
+    s3: function () { return S.s3.ok.model && S.s3.ok.real && S.s3.ok.kcal && S.s3.elem === "N"; },
+    s4: function () { return S.s4.placeOk && S.s4.arrowsOk; },
+    s5: function () { return CHECKPOINT.every(function (q) { return S.s5[q.id] && S.s5[q.id].solved; }); }
+  };
+  function stationPct(id) {
+    if (id === "s1") return totalCuts() / totalBondsBeef();
+    if (id === "s2") { var need = 0, have = 0; LION.forEach(function (p, i) { need += p.seq.length * 2 - 1; have += S.s2.placed[i].length + linksIn(i); }); return have / need; }
+    if (id === "s3") { var o = S.s3.ok; return ((o.model ? 1 : 0) + (o.real ? 1 : 0) + (o.kcal ? 1 : 0) + (S.s3.elem === "N" ? 1 : 0)) / 4; }
+    if (id === "s4") { return (S.s4.placeOk ? .5 : Object.keys(S.s4.place).length / NC_SLOTS.length * .4) + (S.s4.arrowsOk ? .5 : 0); }
+    if (id === "s5") { return CHECKPOINT.filter(function (q) { return S.s5[q.id] && S.s5[q.id].solved; }).length / CHECKPOINT.length; }
+    return 0;
+  }
+  function fmt(n) { return Number(n).toLocaleString("en-US"); }
+
+  /* ------------------------------------------------------------------
+     SMALL HELPERS
+     ------------------------------------------------------------------ */
+  var main = document.getElementById("main");
+  var live = document.getElementById("live");
+  function say(msg) { live.textContent = ""; setTimeout(function () { live.textContent = msg; }, 30); }
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === "text") el.textContent = v;
+      else if (k === "html") el.innerHTML = v;
+      else if (k === "class") el.className = v;
+      else if (k.slice(0, 2) === "on") el.addEventListener(k.slice(2), v);
+      else if (k === "style") el.style.cssText = v;
+      else el.setAttribute(k, v === true ? "" : v);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      var ch = arguments[i];
+      if (ch === null || ch === undefined || ch === false) continue;
+      if (Array.isArray(ch)) ch.forEach(function (x) { if (x) el.appendChild(typeof x === "string" ? document.createTextNode(x) : x); });
+      else el.appendChild(typeof ch === "string" ? document.createTextNode(ch) : ch);
+    }
+    return el;
+  }
+  function aaTile(type, tag, extra) {
+    var el = h(tag || "span", Object.assign({ class: "aa", style: "background:" + AA_COLORS[type], title: AA_NAMES[type] }, extra || {}));
+    el.appendChild(document.createTextNode(type));
+    return el;
+  }
+  function fb(kind, text) { return h("div", { class: "fb " + kind, role: kind === "info" ? null : "status" }, text); }
+  function docNote(text) { return h("p", { class: "doc" }, text); }
+  // Re-render keeping focus on an element with the same data-focus key.
+  function rerender(focusKey) {
+    var active = focusKey || (document.activeElement && document.activeElement.getAttribute("data-focus"));
+    var y = window.scrollY;
+    render();
+    window.scrollTo(0, y);
+    if (active) {
+      var el = main.querySelector('[data-focus="' + active + '"]');
+      if (el) el.focus({ preventScroll: true });
+    }
+  }
+
+  /* Pointer-based drag (mouse + touch). Click without moving still fires click. */
+  var drag = null, suppressClick = false;
+  function makeDraggable(el, payload) {
+    el.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0 || el.disabled) return;
+      drag = { el: el, payload: payload, x: e.clientX, y: e.clientY, started: false, ghost: null, over: null, id: e.pointerId };
+    });
+  }
+  document.addEventListener("pointermove", function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.started) {
+      if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 8) return;
+      drag.started = true;
+      drag.ghost = drag.el.cloneNode(true);
+      drag.ghost.classList.add("ghost");
+      drag.ghost.removeAttribute("id");
+      document.body.appendChild(drag.ghost);
+    }
+    e.preventDefault();
+    drag.lastY = e.clientY; drag.lastX = e.clientX;
+    autoScroll();
+    drag.ghost.style.left = e.clientX + "px";
+    drag.ghost.style.top = e.clientY + "px";
+    var under = document.elementFromPoint(e.clientX, e.clientY);
+    var target = under && under.closest("[data-drop]");
+    if (drag.over && drag.over !== target) drag.over.classList.remove("dragover");
+    if (target) target.classList.add("dragover");
+    drag.over = target;
+  }, { passive: false });
+  // While dragging near the top or bottom edge of the window, scroll the page.
+  var scrolling = false;
+  function autoScroll() {
+    if (scrolling) return;
+    scrolling = true;
+    (function step() {
+      if (!drag || !drag.started) { scrolling = false; return; }
+      var edge = 60, y = drag.lastY, dy = 0;
+      if (y < edge) dy = -Math.ceil((edge - y) / 4);
+      else if (y > window.innerHeight - edge) dy = Math.ceil((y - (window.innerHeight - edge)) / 4);
+      if (dy) {
+        window.scrollBy(0, dy);
+        var under = document.elementFromPoint(drag.lastX, drag.lastY);
+        var target = under && under.closest("[data-drop]");
+        if (drag.over && drag.over !== target) drag.over.classList.remove("dragover");
+        if (target) target.classList.add("dragover");
+        drag.over = target;
+        requestAnimationFrame(step);
+      } else scrolling = false;
+    })();
+  }
+  function endDrag(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    var d = drag; drag = null;
+    if (!d.started) return;
+    suppressClick = true; setTimeout(function () { suppressClick = false; }, 0);
+    if (d.ghost) d.ghost.remove();
+    if (d.over) d.over.classList.remove("dragover");
+    if (d.over && e && e.type === "pointerup") {
+      var fn = dropHandlers[d.over.getAttribute("data-drop")];
+      if (fn) fn(d.payload, d.over);
+    }
+  }
+  document.addEventListener("pointerup", endDrag);
+  document.addEventListener("pointercancel", endDrag);
+  document.addEventListener("click", function (e) { if (suppressClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+  var dropHandlers = {};
+
+  /* ------------------------------------------------------------------
+     NAVIGATION
+     ------------------------------------------------------------------ */
+  function go(id) {
+    S.screen = id; save(); render();
+    window.scrollTo(0, 0);
+    main.focus({ preventScroll: true });
+  }
+  function renderNav() {
+    var ol = document.getElementById("stepNav");
+    ol.innerHTML = "";
+    SCREENS.forEach(function (sc) {
+      var done = DONE[sc.id] && DONE[sc.id]();
+      var b = h("button", { type: "button", "aria-current": S.screen === sc.id ? "step" : null, onclick: function () { go(sc.id); } },
+        sc.label, done ? h("span", { class: "tick" }, " ✓") : null, done ? h("span", { class: "sr" }, " (done)") : null);
+      ol.appendChild(h("li", null, b));
+    });
+  }
+  function navRow(prev, next, nextLabel) {
+    return h("div", { class: "navrow" },
+      prev ? h("button", { type: "button", class: "btn secondary", onclick: function () { go(prev); } }, "← Back") : h("span"),
+      next ? h("button", { type: "button", class: "btn", onclick: function () { go(next); } }, nextLabel || "Next station →") : h("span"));
+  }
+
+  function render() {
+    document.getElementById("modeBadge").hidden = !ADVANCED;
+    renderNav();
+    main.innerHTML = "";
+    ({ start: renderStart, s1: renderS1, s2: renderS2, s3: renderS3, s4: renderS4, s5: renderS5, finish: renderFinish }[S.screen] || renderStart)();
+    if (S.screen === "s4") { drawArrows(); requestAnimationFrame(drawArrows); }
+  }
+
+  /* ------------------------------------------------------------------
+     SCREEN 1: START
+     ------------------------------------------------------------------ */
+  function progressBar() {
+    var wrap = h("div", { class: "progress", role: "list", "aria-label": "Progress through the five stations" });
+    ["s1", "s2", "s3", "s4", "s5"].forEach(function (id, i) {
+      var pct = Math.round(stationPct(id) * 100), done = DONE[id]();
+      wrap.appendChild(h("div", { role: "listitem", class: done ? "done" : "" },
+        h("span", { class: "pct" }, done ? "✓" : pct + "%"),
+        "Station " + (i + 1),
+        h("span", { class: "sr" }, done ? " done" : " " + pct + " percent done"),
+        h("div", { class: "meterbar", "aria-hidden": "true" }, h("span", { style: "width:" + pct + "%" }))));
+    });
+    return wrap;
+  }
+  function renderStart() {
+    var started = totalCuts() > 0 || Object.keys(S.s5).length > 0 || S.s3.ok.model;
+    main.append(
+      h("h2", null, "Lion vs. Elephant: Digestion and the Nitrogen Cycle"),
+      h("div", { class: "card" },
+        h("p", null, h("strong", null, "Driving question: "), "A lion eats meat and an elephant eats plants. How does each animal get the energy and the building materials (like nitrogen) its body needs?")),
+      h("h3", null, "Learning targets"),
+      h("ul", null,
+        h("li", null, "I can explain how digestion breaks proteins into amino acids, and how a lion's body uses those amino acids to build new proteins."),
+        h("li", null, "I can use data to compare how much energy a lion and an elephant can get from their food."),
+        h("li", null, "I can explain where lions and elephants get the nitrogen they need to build proteins and DNA.")),
+      h("h3", null, "Your progress"),
+      progressBar(),
+      h("div", { class: "card" },
+        h("p", null, h("strong", null, "How this works. "), "Do the five stations in order. Your progress saves on this computer automatically, so you can stop and come back later. Type your written answers in your Google Doc; this page fills in the numbers for your tables."),
+        h("p", null, "Anything you can drag, you can also click (or press Enter on), then click (or press Enter on) where it goes."),
+        ADVANCED ? h("p", null, h("strong", null, "Challenge questions are on. "), "You will see extra ★ questions at the Checkpoint.") : null),
+      docNote("answer the warm-up question before you start Station 1."),
+      h("div", { class: "navrow" }, h("span"),
+        h("button", { type: "button", class: "btn", onclick: function () { go(firstUnfinished()); } }, started ? "Continue where I left off →" : "Start Station 1 →"))
+    );
+  }
+  function firstUnfinished() {
+    var ids = ["s1", "s2", "s3", "s4", "s5"];
+    for (var i = 0; i < ids.length; i++) if (!DONE[ids[i]]()) return ids[i];
+    return "finish";
+  }
+
+  /* ------------------------------------------------------------------
+     SCREEN 2: STATION 1, BREAK IT DOWN
+     ------------------------------------------------------------------ */
+  function cut(c, i) {
+    if (S.s1.cuts[c][i]) return;
+    S.s1.cuts[c][i] = true; save();
+    var msg = "Cut. Beef protein " + (c + 1) + ": " + cutsIn(c) + " of " + (BEEF[c].length - 1) + " bonds broken, " + (cutsIn(c) * KCAL_PER_BOND) + " kcal released.";
+    if (chainDone(c)) msg += " All amino acids in this protein are now in the pile.";
+    say(msg);
+    var next = S.s1.cuts[c].indexOf(false, i);
+    if (next === -1) next = S.s1.cuts[c].indexOf(false);
+    rerender(next === -1 ? "pred-" + c : "cut-" + c + "-" + next);
+  }
+  function table1() {
+    var tb = h("tbody");
+    var tot = 0;
+    BEEF.forEach(function (ch, c) {
+      var n = cutsIn(c); tot += n;
+      tb.appendChild(h("tr", null, h("td", null, String(c + 1)), h("td", null, String(n)), h("td", null, fmt(n * KCAL_PER_BOND))));
+    });
+    tb.appendChild(h("tr", { class: "total" }, h("td", null, "Total"), h("td", null, String(tot)), h("td", null, fmt(tot * KCAL_PER_BOND))));
+    return h("table", { class: "data", id: "table1" },
+      h("caption", { class: "sr" }, "Table 1. Energy released by digesting beef proteins"),
+      h("thead", null, h("tr", null, h("th", null, "Beef protein"), h("th", null, "Bonds broken (cuts)"), h("th", null, "Energy released (kcal)"))), tb);
+  }
+  function pileView(interactive) {
+    var counts = pileCounts();
+    var types = Object.keys(AA_NAMES).filter(function (t) { return (counts[t] || 0) > 0 || interactive; });
+    var box = h("div", { class: "pile", id: "pile", role: interactive ? "group" : "list", "aria-label": "Amino acid pile" });
+    if (!interactive && pileTotal() === 0) box.appendChild(h("span", { class: "empty" }, "Empty. Cut bonds to free amino acids."));
+    types.forEach(function (t) {
+      var n = counts[t] || 0;
+      if (!interactive) {
+        var tile = aaTile(t, "span", { role: "listitem" });
+        tile.appendChild(h("span", { class: "cnt", "aria-label": n + " of them" }, "×" + n));
+        box.appendChild(tile);
+      } else {
+        var b = aaTile(t, "button", { type: "button", "data-focus": "pile-" + t, disabled: n === 0 ? true : null,
+          "aria-label": t + " (" + AA_NAMES[t] + "), " + n + " in pile. Press to add to the chain." });
+        b.appendChild(h("span", { class: "cnt", "aria-hidden": "true" }, "×" + n));
+        b.addEventListener("click", function () { addAA(t); });
+        if (n > 0) makeDraggable(b, { kind: "aa", type: t });
+        box.appendChild(b);
+      }
+    });
+    return box;
+  }
+  function renderS1() {
+    main.append(
+      h("h2", null, "Station 1: Break it down"),
+      h("p", null, "A zoo lion eats beef. Each beef protein is a chain of amino acids held together by peptide bonds. In the small intestine, enzymes break those bonds (chemical digestion) so single amino acids can be absorbed into the blood."),
+      h("p", { class: "fb info" }, "Model rule: breaking one peptide bond releases 10 kcal of energy. Click (or press Enter on) each ✂ to cut a bond. Optional: predict how many cuts each protein needs before you start.")
+    );
+    var tot = totalCuts();
+    main.appendChild(h("div", { class: "stats", "aria-live": "off" },
+      h("div", { class: "stat" }, "Bonds broken", h("b", { id: "s1bonds" }, tot + " / " + totalBondsBeef())),
+      h("div", { class: "stat" }, "Energy released", h("b", { id: "s1kcal" }, "+" + fmt(tot * KCAL_PER_BOND) + " kcal"))));
+
+    BEEF.forEach(function (chain, c) {
+      var n = cutsIn(c), need = chain.length - 1;
+      var card = h("section", { class: "card", "aria-labelledby": "bp" + c });
+      var pred = S.s1.pred[c];
+      var predBox = h("label", { class: "predict" }, "My prediction: ",
+        h("input", { type: "number", min: "0", max: "30", inputmode: "numeric", value: pred, "data-focus": "pred-" + c,
+          "aria-label": "Predict how many cuts beef protein " + (c + 1) + " needs",
+          oninput: function (e) { S.s1.pred[c] = e.target.value; save(); } }), " cuts");
+      card.appendChild(h("div", { class: "chainhead" },
+        h("h3", { id: "bp" + c }, "Beef protein " + (c + 1), h("span", { style: "font-weight:400;color:var(--muted)" }, " (" + chain.length + " amino acids)")),
+        predBox,
+        h("span", { class: "counter" }, n + " / " + need + " bonds broken · +" + (n * KCAL_PER_BOND) + " kcal")));
+      var row = h("div", { class: "chain", role: "group", "aria-label": "Beef protein " + (c + 1) + " chain" });
+      chain.forEach(function (a, i) {
+        var t = aaTile(a, "span", { "aria-label": a + ", amino acid " + (i + 1) + (freed(c, i) ? ", moved to pile" : "") });
+        if (freed(c, i)) t.classList.add("freed");
+        row.appendChild(t);
+        if (i < chain.length - 1) {
+          if (S.s1.cuts[c][i]) row.appendChild(h("span", { class: "gap", "aria-hidden": "true" }, "·"));
+          else row.appendChild(h("button", { type: "button", class: "bond", "data-focus": "cut-" + c + "-" + i,
+            "aria-label": "Cut the bond between " + a + " " + (i + 1) + " and " + chain[i + 1] + " " + (i + 2),
+            title: "Cut this peptide bond", onclick: function () { cut(c, i); } }, "✂"));
+        }
+      });
+      card.appendChild(row);
+      if (n === need) {
+        var p = parseInt(pred, 10);
+        var msg = "All " + need + " bonds broken: " + chain.length + " amino acids went to the pile. Notice: " + chain.length + " amino acids need " + need + " bonds (one fewer).";
+        if (!isNaN(p)) msg = (p === need ? "Your prediction of " + p + " was right. " : "You predicted " + p + "; it took " + need + ". ") + msg;
+        card.appendChild(fb(isNaN(p) || p === need ? "good" : "info", msg));
+      }
+      main.appendChild(card);
+    });
+
+    main.append(
+      h("h3", null, "Table 1 (fills in as you cut)"), table1(),
+      h("h3", null, "Amino acid pile"),
+      h("p", null, "Freed amino acids drop here. You will use them in Station 2."),
+      pileView(false)
+    );
+    if (DONE.s1()) main.appendChild(fb("good", "Station 1 done: 53 bonds broken, 530 kcal released. Copy Table 1 into your doc."));
+    main.appendChild(docNote("copy these numbers into Table 1 (Part A, Step 1)."));
+    main.appendChild(navRow("start", "s2"));
+  }
+
+  /* ------------------------------------------------------------------
+     SCREEN 3: STATION 2, BUILD IT UP
+     ------------------------------------------------------------------ */
+  function addAA(type, toProtein) {
+    var p = toProtein === undefined ? S.s2.active : toProtein;
+    var prot = LION[p], placed = S.s2.placed[p];
+    if (placed.length >= prot.seq.length) { say(prot.name + " is already complete. Pick another protein."); showS2Msg("info", prot.name + " already has all its amino acids. Choose another protein above."); return; }
+    var pos = placed.length, need = prot.seq[pos];
+    var counts = pileCounts();
+    if (!(counts[type] > 0)) { showS2Msg("info", "There is no " + type + " left in the pile."); return; }
+    if (type !== need) {
+      S.s2.wrong++; save();
+      var hint = "That's " + type + " (" + AA_NAMES[type] + "). Position " + (pos + 1) + " of the " + prot.name.toLowerCase() + " recipe calls for a different amino acid. Find position " + (pos + 1) + " (highlighted) on the recipe card and match the three letters.";
+      if (pos > 0 && prot.seq[pos - 1] === type) hint += " (Tip: you already placed this one at position " + pos + ".)";
+      showS2Msg("bad", hint); say(hint);
+      return;
+    }
+    placed.push(type); save();
+    var msg = type + " added at position " + (pos + 1) + " of " + prot.seq.length + ".";
+    if (pos > 0) msg += " Now link it to the amino acid before it.";
+    say(msg);
+    rerender(pos > 0 ? "link-" + p + "-" + (pos - 1) : "pile-" + type);
+  }
+  function link(p, i) {
+    if (S.s2.links[p][i]) return;
+    S.s2.links[p][i] = true; save();
+    var msg = "Peptide bond formed. 10 kcal used. " + LION[p].name + ": " + linksIn(p) + " bonds.";
+    if (proteinDone(p)) msg += " " + LION[p].name + " is complete!";
+    say(msg);
+    var placed = S.s2.placed[p];
+    var nextType = LION[p].seq[placed.length];
+    rerender(nextType ? "pile-" + nextType : "tab-" + Math.min(p + 1, LION.length - 1));
+  }
+  var s2msg = null;
+  function showS2Msg(kind, text) {
+    s2msg = { kind: kind, text: text };
+    var box = document.getElementById("s2msg");
+    if (box) { box.innerHTML = ""; box.appendChild(fb(kind, text)); }
+  }
+  dropHandlers.chain = function (payload) { if (payload.kind === "aa") addAA(payload.type); };
+
+  function energyMeter() {
+    var rel = totalCuts() * KCAL_PER_BOND, used = totalLinks() * KCAL_PER_BOND, max = Math.max(530, rel, used);
+    var net = rel - used;
+    return h("div", { class: "card", id: "energyMeter" },
+      h("h3", { style: "margin-top:0" }, "Energy meter"),
+      h("div", { class: "energy", role: "img", "aria-label": "Energy released in Station 1: " + rel + " kcal. Energy used in Station 2: " + used + " kcal. Net: " + net + " kcal." },
+        h("span", null, "Released (Station 1)"), h("div", { class: "bar rel" }, h("span", { style: "width:" + (rel / max * 100) + "%" })), h("span", { class: "num", id: "kcalReleased" }, "+" + fmt(rel) + " kcal"),
+        h("span", null, "Used (Station 2)"), h("div", { class: "bar use" }, h("span", { style: "width:" + (used / max * 100) + "%" })), h("span", { class: "num", id: "kcalUsed" }, "−" + fmt(used) + " kcal")),
+      h("p", { style: "margin:.5em 0 0" }, h("strong", null, "Net energy left for the lion: "), h("span", { id: "kcalNet" }, (net >= 0 ? "+" : "−") + fmt(Math.abs(net)) + " kcal")));
+  }
+  function table2() {
+    var tb = h("tbody"), tot = 0;
+    LION.forEach(function (p, i) {
+      var n = linksIn(i); tot += n;
+      tb.appendChild(h("tr", null, h("td", null, p.name), h("td", null, String(n)), h("td", null, fmt(n * KCAL_PER_BOND))));
+    });
+    tb.appendChild(h("tr", { class: "total" }, h("td", null, "Total"), h("td", null, String(tot)), h("td", null, fmt(tot * KCAL_PER_BOND))));
+    return h("table", { class: "data", id: "table2" },
+      h("caption", { class: "sr" }, "Table 2. Energy used to build lion proteins"),
+      h("thead", null, h("tr", null, h("th", null, "Lion protein"), h("th", null, "Bonds formed"), h("th", null, "Energy used (kcal)"))), tb);
+  }
+  function renderS2() {
+    main.append(
+      h("h2", null, "Station 2: Build it up"),
+      h("p", null, "Now the lion's cells use the amino acids from the pile to build the proteins its own body needs. Follow each recipe in order."),
+      h("p", { class: "fb info" }, "Model rule: forming one peptide bond uses 10 kcal. Drag an amino acid from the pile onto the chain, or click it (or press Enter). Then press the ＋ between two amino acids to link them with a peptide bond.")
+    );
+    if (pileTotal() === 0 && totalLinks() === 0 && !S.s2.placed.some(function (l) { return l.length; })) {
+      main.appendChild(fb("bad", "Your pile is empty. Finish cutting the beef proteins in Station 1 first."));
+      main.appendChild(navRow("s1", null));
+      return;
+    }
+    if (!DONE.s1()) main.appendChild(fb("info", "You haven't cut every beef bond yet, so some amino acids are still missing from the pile. You can start, but go back to Station 1 if you run out."));
+    main.appendChild(energyMeter());
+
+    var p = S.s2.active, prot = LION[p], placed = S.s2.placed[p];
+    var tabs = h("div", { class: "tabs", role: "tablist", "aria-label": "Lion proteins" });
+    LION.forEach(function (lp, i) {
+      tabs.appendChild(h("button", { type: "button", role: "tab", "aria-selected": i === p ? "true" : "false", "data-focus": "tab-" + i,
+        onclick: function () { S.s2.active = i; save(); s2msg = null; rerender("tab-" + i); } },
+        lp.name + " (" + lp.seq.length + ")", proteinDone(i) ? " ✓" : ""));
+    });
+    main.appendChild(tabs);
+
+    var card = h("section", { class: "card", role: "tabpanel", "aria-label": prot.name });
+    var recipe = h("p", { class: "recipe" }, h("strong", null, "Recipe card, " + prot.name + ": "));
+    prot.seq.forEach(function (a, i) {
+      recipe.appendChild(h("span", { class: i === placed.length ? "next" : "", "aria-current": i === placed.length ? "true" : null }, (i + 1) + "." + a));
+      recipe.appendChild(document.createTextNode(" "));
+    });
+    card.appendChild(recipe);
+    card.appendChild(h("p", { class: "counter" }, placed.length + " / " + prot.seq.length + " amino acids placed · " + linksIn(p) + " / " + (prot.seq.length - 1) + " bonds formed · −" + linksIn(p) * KCAL_PER_BOND + " kcal"));
+    var row = h("div", { class: "chain", "data-drop": "chain", role: "group", "aria-label": prot.name + " chain being built" });
+    prot.seq.forEach(function (a, i) {
+      if (i < placed.length) row.appendChild(aaTile(placed[i], "span", { "aria-label": placed[i] + " at position " + (i + 1) }));
+      else row.appendChild(h("span", { class: "slot" + (i === placed.length ? " nextslot" : ""), "aria-label": "Empty position " + (i + 1) + (i === placed.length ? ", next to fill" : "") }, i === placed.length ? "next" : String(i + 1)));
+      if (i < prot.seq.length - 1) {
+        if (S.s2.links[p][i]) row.appendChild(h("span", { class: "bondline", role: "img", "aria-label": "peptide bond" }));
+        else if (i + 1 < placed.length) row.appendChild(h("button", { type: "button", class: "linkbtn", "data-focus": "link-" + p + "-" + i,
+          "aria-label": "Link " + placed[i] + " " + (i + 1) + " to " + placed[i + 1] + " " + (i + 2) + " with a peptide bond (uses 10 kcal)",
+          title: "Form a peptide bond", onclick: function () { link(p, i); } }, "＋"));
+        else row.appendChild(h("span", { class: "gap", "aria-hidden": "true" }, " "));
+      }
+    });
+    card.appendChild(row);
+    var msgBox = h("div", { id: "s2msg", "aria-live": "polite" });
+    if (s2msg) msgBox.appendChild(fb(s2msg.kind, s2msg.text));
+    card.appendChild(msgBox);
+    if (proteinDone(p)) {
+      var nextP = -1;
+      for (var k = 1; k <= LION.length; k++) if (!proteinDone((p + k) % LION.length)) { nextP = (p + k) % LION.length; break; }
+      card.appendChild(fb("good", prot.name + " is built: " + prot.seq.length + " amino acids joined by " + (prot.seq.length - 1) + " bonds."));
+      if (nextP >= 0) card.appendChild(h("button", { type: "button", class: "btn", onclick: function () { S.s2.active = nextP; s2msg = null; save(); rerender("tab-" + nextP); } }, "Build " + LION[nextP].name + " next →"));
+    } else if (placed.length === prot.seq.length) {
+      card.appendChild(fb("info", "All amino acids are in place. Press each ＋ to form the remaining peptide bonds."));
+    }
+    main.appendChild(card);
+
+    main.append(h("h3", null, "Amino acid pile"), pileView(true));
+    main.append(h("h3", null, "Table 2 (fills in as you link)"), table2());
+    if (DONE.s2()) main.appendChild(fb("good", "Station 2 done: 53 bonds formed, 530 kcal used. The energy released (530 kcal) and the energy used (530 kcal) cancel out: net 0 kcal."));
+    main.appendChild(docNote("fill in Table 2, then answer questions 1 and 2."));
+    main.appendChild(navRow("s1", "s3"));
+  }
+
+  /* ------------------------------------------------------------------
+     SCREEN 4: STATION 3, ELEPHANT CELLULOSE
+     ------------------------------------------------------------------ */
+  var ZOOM = [
+    { title: "1. Elephant", alt: "An African elephant pulling up grass with its trunk." },
+    { title: "2. Plant cell wall", alt: "Grass leaf cells, magnified. Each box-shaped cell is surrounded by a thick cell wall made of cellulose fibers." },
+    { title: "3. Cellulose chain", alt: "A cellulose molecule: six glucose rings joined in a row by five bonds." },
+    { title: "4. Atoms", alt: "One glucose unit of cellulose showing its atoms: carbon, hydrogen and oxygen. There are no nitrogen atoms." }
+  ];
+  function svgEl(markup, label) {
+    var wrap = h("div");
+    wrap.innerHTML = markup;
+    var svg = wrap.firstElementChild;
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", label);
+    return svg;
+  }
+  function elephantSVG() {
+    return '<svg viewBox="0 0 420 260" width="420" height="260" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect width="420" height="260" fill="#e9f4fb"/><rect y="200" width="420" height="60" fill="#e2cc7d"/>' +
+      '<circle cx="360" cy="45" r="24" fill="#f7c948"/>' +
+      '<g fill="#8b8f96" stroke="#5d6168" stroke-width="2">' +
+      '<ellipse cx="190" cy="130" rx="105" ry="62"/>' +
+      '<rect x="105" y="160" width="30" height="62" rx="8"/><rect x="150" y="165" width="30" height="58" rx="8"/>' +
+      '<rect x="215" y="165" width="30" height="58" rx="8"/><rect x="258" y="160" width="30" height="62" rx="8"/>' +
+      '<circle cx="300" cy="105" r="44"/>' +
+      '<path d="M330 120 C350 150 350 185 330 215 L318 210 C335 180 333 150 315 128 Z"/>' +
+      '<path d="M272 80 C235 70 228 140 262 150 C278 140 285 105 272 80 Z" fill="#7a7e85"/></g>' +
+      '<path d="M318 130 C330 140 345 140 352 132" stroke="#fffaf0" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="312" cy="95" r="4" fill="#222"/>' +
+      '<path d="M86 120 C70 130 70 150 80 160" stroke="#5d6168" stroke-width="5" fill="none"/>' +
+      '<g stroke="#4c8a2a" stroke-width="4" stroke-linecap="round">' +
+      '<path d="M325 215 L318 185"/><path d="M330 215 L336 182"/><path d="M335 215 L345 190"/>' +
+      '<path d="M30 230 L25 200"/><path d="M38 230 L42 196"/><path d="M45 230 L56 204"/>' +
+      '<path d="M380 235 L372 205"/><path d="M388 235 L392 200"/><path d="M395 235 L405 210"/></g>' +
+      '<text x="210" y="252" font-size="15" text-anchor="middle" fill="#333">An elephant eats up to 150 kg of plants a day</text></svg>';
+  }
+  function cellWallSVG() {
+    var s = '<svg viewBox="0 0 420 260" width="420" height="260" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="260" fill="#f3faef"/>';
+    for (var r = 0; r < 3; r++) for (var c = 0; c < 4; c++) {
+      var x = 20 + c * 98 + (r % 2) * 20, y = 15 + r * 72;
+      s += '<rect x="' + x + '" y="' + y + '" width="90" height="64" rx="6" fill="#b5dd8f" stroke="#2f6b1c" stroke-width="7"/>';
+      s += '<ellipse cx="' + (x + 30) + '" cy="' + (y + 32) + '" rx="8" ry="6" fill="#4f8f2f"/><ellipse cx="' + (x + 60) + '" cy="' + (y + 24) + '" rx="8" ry="6" fill="#4f8f2f"/>';
+    }
+    s += '<g stroke="#1e4d10" stroke-width="2">';
+    for (var i = 0; i < 6; i++) s += '<line x1="118" y1="' + (90 + i * 4) + '" x2="208" y2="' + (88 + i * 4) + '"/>';
+    s += '</g><text x="210" y="250" font-size="15" text-anchor="middle" fill="#1e4d10">Dark green outlines = cell walls made of cellulose</text></svg>';
+    return s;
+  }
+  function atomsSVG(highlight) {
+    // One glucose unit of cellulose, C6H10O5.
+    // Ring: O5 (250,70), C1 (300,100), C2 (300,160), C3 (250,190), C4 (200,160), C5 (200,100)
+    var atoms = [
+      { e: "O", x: 250, y: 70 }, { e: "C", x: 300, y: 100 }, { e: "C", x: 300, y: 160 }, { e: "C", x: 250, y: 190 },
+      { e: "C", x: 200, y: 160 }, { e: "C", x: 200, y: 100 },
+      { e: "C", x: 170, y: 50 }, { e: "O", x: 125, y: 40 }, { e: "H", x: 95, y: 25 },           // C6 - O6 - H
+      { e: "O", x: 355, y: 90 },                                                            // bridge O to next glucose
+      { e: "O", x: 330, y: 205 }, { e: "H", x: 360, y: 225 },                               // O2 - H
+      { e: "O", x: 250, y: 238 }, { e: "H", x: 250, y: 262 },                               // O3 - H
+      { e: "H", x: 300, y: 55 }, { e: "H", x: 345, y: 160 }, { e: "H", x: 210, y: 210 }, { e: "H", x: 160, y: 185 }, { e: "H", x: 230, y: 115 },
+      { e: "H", x: 185, y: 15 }, { e: "H", x: 145, y: 75 }
+    ];
+    var bonds = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[5,6],[6,7],[7,8],[1,9],[2,10],[10,11],[3,12],[12,13],[1,14],[2,15],[3,16],[4,17],[5,18],[6,19],[6,20]];
+    var col = { C: "#3a3a3a", H: "#ffffff", O: "#d63c3c" }, txt = { C: "#fff", H: "#111", O: "#fff" };
+    var s = '<svg viewBox="40 0 380 280" width="380" height="280" xmlns="http://www.w3.org/2000/svg"><rect x="40" width="380" height="280" fill="#fbfaf6"/>';
+    s += '<line x1="200" y1="160" x2="95" y2="185" stroke="#888" stroke-width="3" stroke-dasharray="6 5"/><text x="60" y="200" font-size="12" fill="#555">to previous</text><text x="60" y="214" font-size="12" fill="#555">glucose</text>';
+    s += '<line x1="355" y1="90" x2="405" y2="75" stroke="#888" stroke-width="3" stroke-dasharray="6 5"/><text x="360" y="60" font-size="12" fill="#555">to next</text>';
+    bonds.forEach(function (b) { var a = atoms[b[0]], c = atoms[b[1]]; s += '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + c.x + '" y2="' + c.y + '" stroke="#555" stroke-width="3"/>'; });
+    atoms.forEach(function (a) {
+      var r = a.e === "H" ? 11 : 16;
+      var fill = highlight ? col[a.e] : "#d9d4c4", tc = highlight ? txt[a.e] : "#222";
+      s += '<circle cx="' + a.x + '" cy="' + a.y + '" r="' + r + '" fill="' + fill + '" stroke="#222" stroke-width="' + (highlight ? 3 : 1.5) + '"/>';
+      s += '<text x="' + a.x + '" y="' + (a.y + 5) + '" font-size="' + (a.e === "H" ? 12 : 15) + '" font-weight="700" text-anchor="middle" fill="' + tc + '">' + a.e + '</text>';
+    });
+    return s + '</svg>';
+  }
+  function s3check(field) {
+    var raw = String(S.s3.inp[field]).replace(/[,\s]/g, "");
+    var v = Number(raw), ok = false, msg = "";
+    if (raw === "" || isNaN(v)) { S.s3.ok[field] = false; s3fb[field] = ["bad", "Type a number first."]; return; }
+    if (field === "model") {
+      ok = v === 5;
+      msg = ok ? "Yes, 6 glucose units are held together by 5 bonds (always one fewer bond than units)."
+        : v === 6 ? "6 is the number of glucose units. Count the links between them (the circles between the hexagons)."
+        : "Not quite. Tap each bond circle between the hexagons to count them.";
+    } else if (field === "real") {
+      ok = v === 5 * CELLULOSE_SCALE;
+      msg = ok ? "Right: 5 × 100 = 500 bonds in a real cellulose molecule."
+        : !S.s3.ok.model ? "First get the number of bonds in the model right."
+        : v === 600 ? "Use the number of bonds (5), not glucose units (6)." : "A real molecule is about 100 times longer. Multiply your model's bonds by 100.";
+    } else {
+      ok = v === 5 * CELLULOSE_SCALE * KCAL_PER_BOND;
+      msg = ok ? "Right: 500 bonds × 10 kcal = 5,000 kcal from one cellulose molecule."
+        : !S.s3.ok.real ? "First get the number of bonds in the real molecule right."
+        : v === 50 ? "That uses the model (5 bonds). Use the real molecule: 500 bonds × 10 kcal." : "Use the rule 10 kcal per bond: bonds in the real molecule × 10.";
+    }
+    S.s3.ok[field] = ok; s3fb[field] = [ok ? "good" : "bad", msg]; save();
+    say((ok ? "Correct. " : "Not yet. ") + msg);
+  }
+  var s3fb = {}, lastZoomStep = null;
+  function renderS3() {
+    var st = S.s3;
+    main.append(
+      h("h2", null, "Station 3: Elephant cellulose"),
+      h("p", null, "An elephant eats plants. Plant cell walls are made of cellulose, a carbohydrate built from long chains of glucose. Zoom in from the elephant to the atoms."));
+    var nav = h("div", { class: "zoomnav", role: "group", "aria-label": "Zoom steps" });
+    ZOOM.forEach(function (z, i) {
+      nav.appendChild(h("button", { type: "button", "aria-current": st.step === i ? "true" : null, "data-focus": "zoom-" + i,
+        onclick: function () { st.step = i; save(); rerender("zoom-" + i); } }, z.title));
+    });
+    main.appendChild(nav);
+    var view = h("div", { class: "zoomview" + (lastZoomStep !== st.step ? " zoomin" : ""), id: "zoomview" });
+    lastZoomStep = st.step;
+    var info;
+    if (st.step === 0) {
+      view.appendChild(svgEl(elephantSVG(), ZOOM[0].alt));
+      info = "Step 1: The elephant pulls up and eats grass, leaves and bark. Most of that plant material is cell wall.";
+    } else if (st.step === 1) {
+      view.appendChild(svgEl(cellWallSVG(), ZOOM[1].alt));
+      info = "Step 2: Zoomed in on a grass leaf. Every plant cell is wrapped in a stiff cell wall made of cellulose fibers.";
+    } else if (st.step === 2) {
+      info = "Step 3: One cellulose molecule from the cell wall. Each hexagon is a glucose unit. Tap each bond between them to count it.";
+      var chain = h("div", { class: "glcchain", role: "group", "aria-label": "Cellulose model: 6 glucose units in a row" });
+      var count = 0;
+      for (var i = 0; i < 6; i++) {
+        chain.appendChild(h("span", { class: "glc", role: "img", "aria-label": "glucose unit " + (i + 1) }, "glucose"));
+        if (i < 5) {
+          (function (j) {
+            var counted = st.marks[j];
+            if (counted) count++;
+            chain.appendChild(h("button", { type: "button", class: "gbond" + (counted ? " counted" : ""), "aria-pressed": counted ? "true" : "false", "data-focus": "gb-" + j,
+              "aria-label": "Bond between glucose " + (j + 1) + " and " + (j + 2) + (counted ? ", counted" : ", not counted yet"),
+              onclick: function () { st.marks[j] = !st.marks[j]; save(); rerender("gb-" + j); } }, counted ? "✓" : "?"));
+          })(i);
+        }
+      }
+      view.appendChild(chain);
+      view.appendChild(h("p", { class: "counter" }, "Bonds you have counted: " + count));
+    } else {
+      view.appendChild(svgEl(atomsSVG(st.shown), ZOOM[3].alt));
+      view.appendChild(h("div", { class: "row", style: "justify-content:center" },
+        h("button", { type: "button", class: "btn secondary small", "data-focus": "hl", "aria-pressed": st.shown ? "true" : "false",
+          onclick: function () { st.shown = !st.shown; save(); rerender("hl"); } }, st.shown ? "Hide element colors" : "Highlight the elements")));
+      if (st.shown) view.appendChild(h("div", { class: "legend" },
+        h("span", { style: "border-color:#3a3a3a" }, "C carbon: 6"), h("span", null, "H hydrogen: 10"),
+        h("span", { style: "border-color:#d63c3c" }, "O oxygen: 5"), h("span", { style: "border-style:dashed" }, "N nitrogen: 0")));
+      info = "Step 4: The atoms in one glucose unit of cellulose (C₆H₁₀O₅). When cellulose is digested, the bonds break and these atoms can be rearranged into new molecules.";
+    }
+    main.appendChild(h("p", { "aria-live": "polite" }, h("strong", null, info)));
+    main.appendChild(view);
+    main.appendChild(h("div", { class: "navrow", style: "margin-top:8px" },
+      st.step > 0 ? h("button", { type: "button", class: "btn secondary small", onclick: function () { st.step--; save(); rerender(); } }, "← Zoom out") : h("span"),
+      st.step < 3 ? h("button", { type: "button", class: "btn small", onclick: function () { st.step++; save(); rerender(); } }, "Zoom in →") : h("span")));
+
+    // Table 3 calculator
+    var calc = h("div", { class: "calc" });
+    [["model", "Bonds in the model (6 glucose units, step 3)"], ["real", "Bonds in a real molecule (about 100 times longer)"], ["kcal", "Energy available (10 kcal per bond)"]].forEach(function (f) {
+      var id = "in-" + f[0];
+      calc.appendChild(h("label", { for: id }, f[1]));
+      calc.appendChild(h("div", { class: "row" },
+        h("input", { id: id, type: "text", inputmode: "numeric", value: st.inp[f[0]], "data-focus": id, autocomplete: "off",
+          oninput: function (e) { st.inp[f[0]] = e.target.value; save(); },
+          onkeydown: function (e) { if (e.key === "Enter") { s3check(f[0]); rerender(id); } } }),
+        h("button", { type: "button", class: "btn small", "data-focus": "chk-" + f[0], onclick: function () { s3check(f[0]); rerender("chk-" + f[0]); } }, "Check")));
+      if (s3fb[f[0]]) calc.appendChild(h("div", { class: "res" }, fb(s3fb[f[0]][0], s3fb[f[0]][1])));
+      else if (st.ok[f[0]]) calc.appendChild(h("div", { class: "res" }, fb("good", "Correct.")));
+    });
+    main.append(h("section", { class: "card" }, h("h3", { style: "margin-top:0" }, "Table 3: energy in one cellulose molecule"), calc));
+
+    // Element question
+    var elemQ = h("section", { class: "card" },
+      h("h3", { style: "margin-top:0" }, "Where is the nitrogen?"),
+      h("p", null, "Every amino acid contains nitrogen. Look at the atoms in step 4 (use Highlight the elements). Which element that the elephant needs to build collagen is missing from cellulose?"));
+    var ch = h("div", { class: "choices inline", role: "group", "aria-label": "Choose the missing element" });
+    [["C", "Carbon"], ["H", "Hydrogen"], ["O", "Oxygen"], ["N", "Nitrogen"]].forEach(function (e) {
+      var cls = st.elem === e[0] ? (e[0] === "N" ? "right" : "wrong") : (st.elemWrong && st.elemWrong.indexOf(e[0]) >= 0 ? "wrong" : "");
+      ch.appendChild(h("button", { type: "button", class: cls, "data-focus": "el-" + e[0], onclick: function () {
+        st.elem = e[0];
+        if (e[0] !== "N") { st.elemWrong = (st.elemWrong || []).concat(e[0]); }
+        save(); say(e[0] === "N" ? "Correct: nitrogen." : e[1] + " is in cellulose. Try again."); rerender("el-" + e[0]);
+      } }, e[1] + " (" + e[0] + ")"));
+    });
+    elemQ.appendChild(ch);
+    if (st.elem === "N") elemQ.appendChild(fb("good", "Right. Cellulose has only C, H and O. So where does an elephant get the nitrogen for its proteins and DNA? That is Station 4."));
+    else if (st.elem) elemQ.appendChild(fb("bad", "Cellulose does contain " + { C: "carbon", H: "hydrogen", O: "oxygen" }[st.elem] + ". Highlight the elements in step 4 and look for the one with 0 atoms."));
+    main.appendChild(elemQ);
+
+    if (DONE.s3()) main.appendChild(fb("good", "Station 3 done. Compare: the lion's protein gave about 0 kcal net, but one cellulose molecule holds 5,000 kcal."));
+    main.appendChild(docNote("fill in Table 3 and answer questions 3, 4, 5 and 6."));
+    main.appendChild(navRow("s2", "s4"));
+  }
+
+  /* ------------------------------------------------------------------
+     SCREEN 5: STATION 4, NITROGEN CYCLE
+     ------------------------------------------------------------------ */
+  var selCard = null, arrowFrom = null;
+  function placeCard(cardId, slotId) {
+    var place = S.s4.place;
+    // remove card from any other slot
+    Object.keys(place).forEach(function (k) { if (place[k] === cardId) delete place[k]; });
+    var prev = place[slotId];
+    place[slotId] = cardId;
+    if (prev && prev !== cardId) say(NC_NAME[prev] + " went back to the card bank.");
+    S.s4.placeChecked = false; S.s4.placeOk = false; S.s4.arrowsChecked = false; S.s4.arrowsOk = false;
+    selCard = null; save();
+    say(NC_NAME[cardId] + " placed. " + Object.keys(place).length + " of 9 slots filled.");
+  }
+  dropHandlers.nslot = function (payload, el) {
+    if (payload.kind !== "ncard" || S.s4.placeOk) return;
+    placeCard(payload.id, el.getAttribute("data-slot"));
+    rerender("slot-" + el.getAttribute("data-slot"));
+  };
+  dropHandlers.bank = function (payload) {
+    if (payload.kind !== "ncard" || S.s4.placeOk) return;
+    Object.keys(S.s4.place).forEach(function (k) { if (S.s4.place[k] === payload.id) delete S.s4.place[k]; });
+    S.s4.placeChecked = false; save(); rerender();
+  };
+  function slotClick(slotId) {
+    var st = S.s4;
+    if (st.placeOk) { // arrow mode
+      if (!arrowFrom) { arrowFrom = slotId; say("Arrow starts at " + NC_NAME[slotId] + ". Now choose where the nitrogen goes."); rerender("slot-" + slotId); return; }
+      if (arrowFrom === slotId) { arrowFrom = null; say("Arrow cancelled."); rerender("slot-" + slotId); return; }
+      addArrow(arrowFrom, slotId); arrowFrom = null; rerender("slot-" + slotId); return;
+    }
+    if (selCard) { placeCard(selCard, slotId); rerender("slot-" + slotId); return; }
+    if (st.place[slotId]) {
+      var c = st.place[slotId]; delete st.place[slotId]; st.placeChecked = false; save();
+      say(NC_NAME[c] + " moved back to the card bank."); rerender("slot-" + slotId);
+    } else say("Pick a card from the card bank first.");
+  }
+  function addArrow(f, t) {
+    var exists = S.s4.arrows.some(function (a) { return a[0] === f && a[1] === t; });
+    if (exists) { say("That arrow is already there."); return; }
+    S.s4.arrows.push([f, t]); S.s4.arrowsChecked = false; S.s4.arrowsOk = false; save();
+    say("Arrow added: " + NC_NAME[f] + " to " + NC_NAME[t] + ".");
+  }
+  function isRequired(f, t) { return NC_REQUIRED.some(function (g) { return g.any.some(function (a) { return a[0] === f && a[1] === t; }); }); }
+  function arrowOk(f, t) { return isRequired(f, t) || NC_OK_EXTRA.some(function (a) { return a[0] === f && a[1] === t; }); }
+  function missingGroups() {
+    return NC_REQUIRED.filter(function (g) { return !g.any.some(function (a) { return S.s4.arrows.some(function (x) { return x[0] === a[0] && x[1] === a[1]; }); }); });
+  }
+  function checkArrows() {
+    var st = S.s4; st.arrowsChecked = true;
+    var bad = st.arrows.filter(function (a) { return !arrowOk(a[0], a[1]); }).length, miss = missingGroups().length;
+    st.arrowsOk = bad === 0 && miss === 0; save();
+    say(st.arrowsOk ? "All arrows correct. Your nitrogen cycle is complete." : bad + " arrows need fixing and " + miss + " arrows are missing.");
+  }
+  function renderS4() {
+    var st = S.s4;
+    main.append(
+      h("h2", null, "Station 4: The nitrogen cycle"),
+      h("p", null, "Every amino acid contains nitrogen, but cellulose has none. So where do elephants and lions get their nitrogen? Build the nitrogen cycle on the African savanna."),
+      h("p", { class: "fb info" }, st.placeOk
+        ? "Part 2: Draw arrows to show where the nitrogen goes. Click (or press Enter on) the box the nitrogen comes FROM, then the box it goes TO. You can also use the arrow builder below the diagram."
+        : "Part 1: Drag each card into the slot that matches its clue, or click a card, then click a slot. Click a filled slot to send its card back.")
+    );
+
+    var dia = h("div", { class: "ncwrap", id: "ncwrap" });
+    var cyc = h("div", { class: "ncycle" + (st.placeOk ? " arrowmode" : ""), id: "ncycle", role: "group", "aria-label": "Savanna nitrogen cycle diagram" });
+    var bands = { air: h("div", { class: "band air" }, h("span", { class: "bandlabel" }, "Air")),
+                  land: h("div", { class: "band land" }, h("span", { class: "bandlabel" }, "On the savanna")),
+                  soil: h("div", { class: "band soil" }, h("span", { class: "bandlabel" }, "In the soil")) };
+    NC_SLOTS.forEach(function (sl) {
+      var card = st.place[sl.id];
+      var cls = "nslot";
+      if (st.placeChecked && card) cls += card === sl.id ? " ok" : " no";
+      if (arrowFrom === sl.id) cls += " from";
+      var label = card ? NC_NAME[card] : "empty slot";
+      if (st.placeChecked && card) label += card === sl.id ? ", correct" : ", not correct";
+      var b = h("button", { type: "button", class: cls, style: "--col:" + sl.col, id: "slot-" + sl.id, "data-slot": sl.id, "data-drop": st.placeOk ? null : "nslot", "data-focus": "slot-" + sl.id,
+        "aria-label": label + ". Clue: " + sl.clue + (st.placeOk ? (arrowFrom ? (arrowFrom === sl.id ? " Press to cancel the arrow." : " Press to end the arrow here.") : " Press to start an arrow here.") : ""),
+        onclick: function () { slotClick(sl.id); } },
+        arrowFrom === sl.id ? h("span", { class: "tag" }, "FROM") : null,
+        card ? h("span", { class: "filled" }, NC_NAME[card]) : h("span", { class: "ph" }, "drop a card here"),
+        st.placeOk ? null : h("span", { class: "clue" }, sl.clue));
+      if (st.placeOk) b.title = sl.clue;
+      if (card && !st.placeOk) makeDraggable(b, { kind: "ncard", id: card });
+      bands[sl.band].appendChild(b);
+    });
+    cyc.append(bands.air, bands.land, bands.soil);
+    dia.appendChild(cyc);
+    dia.appendChild(svgArrowLayer());
+    main.appendChild(dia);
+
+    if (!st.placeOk) {
+      var placedIds = Object.keys(st.place).map(function (k) { return st.place[k]; });
+      var bank = h("div", { class: "bank", "data-drop": "bank", role: "group", "aria-label": "Card bank" });
+      var left = NC_CARDS.filter(function (c) { return placedIds.indexOf(c.id) < 0; });
+      if (!left.length) bank.appendChild(h("span", { class: "empty", style: "color:var(--muted);font-style:italic" }, "All cards placed. Press Check my placements."));
+      left.forEach(function (c) {
+        var b = h("button", { type: "button", class: "ncard", "aria-pressed": selCard === c.id ? "true" : "false", "data-focus": "card-" + c.id,
+          onclick: function () { selCard = selCard === c.id ? null : c.id; say(selCard ? NC_NAME[c.id] + " selected. Now choose a slot in the diagram." : "Selection cleared."); rerender("card-" + c.id); } }, c.name);
+        makeDraggable(b, { kind: "ncard", id: c.id });
+        bank.appendChild(b);
+      });
+      main.appendChild(h("div", { class: "bankwrap" }, h("h3", null, "Card bank"), bank));
+      var checkBtn = h("button", { type: "button", class: "btn", "data-focus": "chkplace", disabled: Object.keys(st.place).length < NC_SLOTS.length ? true : null,
+        onclick: function () {
+          st.placeChecked = true;
+          st.placeOk = NC_SLOTS.every(function (s) { return st.place[s.id] === s.id; });
+          save(); say(st.placeOk ? "All 9 cards are in the right place." : "Some cards are in the wrong place. Look for the ✗ marks.");
+          rerender(st.placeOk ? "slot-n2" : "chkplace");
+        } }, "Check my placements");
+      main.appendChild(h("div", { class: "row", style: "margin-top:10px" }, checkBtn,
+        Object.keys(st.place).length < NC_SLOTS.length ? h("span", { style: "color:var(--muted)" }, (NC_SLOTS.length - Object.keys(st.place).length) + " slots still empty") : null));
+      if (st.placeChecked && !st.placeOk) {
+        var ul = h("ul");
+        NC_SLOTS.forEach(function (s) {
+          var c = st.place[s.id];
+          if (c && c !== s.id) ul.appendChild(h("li", null, h("strong", null, NC_NAME[c] + ": "), "not this slot. " + WRONG_PLACE[c]));
+        });
+        main.appendChild(h("div", { class: "fb bad", role: "status" }, "Fix the slots marked ✗:", ul));
+      }
+    } else {
+      // Arrow builder
+      var opts = function () { return NC_SLOTS.map(function (s) { return h("option", { value: s.id }, NC_NAME[s.id]); }); };
+      var fromSel = h("select", { id: "arrowFrom", "aria-label": "Nitrogen moves from" }, opts());
+      var toSel = h("select", { id: "arrowTo", "aria-label": "Nitrogen moves to" }, opts());
+      toSel.value = "fix";
+      main.appendChild(h("section", { class: "card" },
+        h("h3", { style: "margin-top:0" }, "Arrow builder"),
+        h("div", { class: "row" }, h("span", null, "Nitrogen moves from"), fromSel, h("span", null, "to"), toSel,
+          h("button", { type: "button", class: "btn small", "data-focus": "addarrow", onclick: function () {
+            if (fromSel.value === toSel.value) { say("Choose two different boxes."); return; }
+            addArrow(fromSel.value, toSel.value); rerender("addarrow");
+          } }, "Add arrow"))));
+      var list = h("ol", { class: "arrowlist", "aria-label": "Your arrows" });
+      if (!st.arrows.length) list.appendChild(h("li", null, h("em", null, "No arrows yet.")));
+      st.arrows.forEach(function (a, i) {
+        var ok = arrowOk(a[0], a[1]);
+        list.appendChild(h("li", null,
+          st.arrowsChecked ? h("span", { class: "st " + (ok ? "ok" : "no") }, ok ? "✓" : "✗") : h("span", { class: "st" }, String(i + 1) + "."),
+          h("span", { class: "txt" }, NC_NAME[a[0]] + " → " + NC_NAME[a[1]]),
+          st.arrowsChecked ? h("span", { class: "sr" }, ok ? "correct" : "not correct") : null,
+          h("button", { type: "button", class: "btn secondary small", "data-focus": "rm-" + i, "aria-label": "Remove arrow " + NC_NAME[a[0]] + " to " + NC_NAME[a[1]],
+            onclick: function () { st.arrows.splice(i, 1); st.arrowsChecked = false; st.arrowsOk = false; save(); say("Arrow removed."); rerender(); } }, "Remove"),
+          st.arrowsChecked && !ok ? h("span", { class: "why" }, arrowWhy(a[0], a[1])) : null));
+      });
+      main.append(h("h3", null, "Your arrows (" + st.arrows.length + ")"), list);
+      main.appendChild(h("div", { class: "row" },
+        h("button", { type: "button", class: "btn", "data-focus": "chkarrows", onclick: function () { checkArrows(); rerender("chkarrows"); } }, "Check my arrows"),
+        h("button", { type: "button", class: "btn secondary", onclick: function () { st.placeOk = false; st.placeChecked = false; st.arrowsChecked = false; st.arrowsOk = false; arrowFrom = null; save(); rerender(); } }, "Move cards again")));
+      if (st.arrowsChecked && !st.arrowsOk) {
+        var miss = missingGroups();
+        var wrong = st.arrows.filter(function (a) { return !arrowOk(a[0], a[1]); }).length;
+        var t = [];
+        if (wrong) t.push(wrong + (wrong === 1 ? " arrow is" : " arrows are") + " marked ✗; read why under each one.");
+        if (miss.length) t.push(miss.length + (miss.length === 1 ? " arrow is" : " arrows are") + " still missing. Hint: " + miss[0].hint);
+        main.appendChild(fb("bad", t.join(" ")));
+      }
+      if (st.arrowsOk) {
+        main.appendChild(fb("good", "Your nitrogen cycle is complete. Nitrogen-fixing bacteria take N₂ from the air; plants absorb nitrates; the elephant gets nitrogen from plant proteins; the lion gets it from the elephant's proteins; decomposers return it to the soil."));
+        main.appendChild(h("section", { class: "card" },
+          h("h3", { style: "margin-top:0" }, "Put your cycle in your Google Doc (question 12)"),
+          h("div", { class: "row" },
+            h("button", { type: "button", class: "btn", id: "copyPic", onclick: copyCyclePicture }, "Copy a picture of my cycle"),
+            h("button", { type: "button", class: "btn secondary", id: "showPic", onclick: showCyclePicture }, "Show picture")),
+          h("div", { id: "picMsg", "aria-live": "polite" }),
+          h("div", { id: "picBox" }),
+          h("p", { style: "margin-bottom:0" }, "Then click under \"Screenshot:\" in your doc and press Ctrl + V. You can also take a screenshot: on a Chromebook press Ctrl + Shift + Show windows (the key with the rectangles), then drag around the diagram.")));
+      }
+    }
+    main.appendChild(docNote("answer questions 7 to 12."));
+    main.appendChild(navRow("s3", "s5"));
+  }
+  function svgArrowLayer() {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "arrows"); svg.setAttribute("id", "arrowSvg"); svg.setAttribute("aria-hidden", "true");
+    return svg;
+  }
+  // Point where the line from the centre of rect r toward (tx,ty) leaves the rect.
+  function edgePoint(r, tx, ty, pad) {
+    var cx = r.x + r.w / 2, cy = r.y + r.h / 2, dx = tx - cx, dy = ty - cy;
+    var sx = dx === 0 ? Infinity : (r.w / 2 + pad) / Math.abs(dx), sy = dy === 0 ? Infinity : (r.h / 2 + pad) / Math.abs(dy);
+    var s = Math.min(sx, sy);
+    return { x: cx + dx * s, y: cy + dy * s };
+  }
+  function slotRects() {
+    var wrap = document.getElementById("ncwrap");
+    if (!wrap) return null;
+    var base = wrap.getBoundingClientRect(), out = {};
+    NC_SLOTS.forEach(function (s) {
+      var el = document.getElementById("slot-" + s.id);
+      if (!el) return;
+      var r = el.getBoundingClientRect();
+      out[s.id] = { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height };
+    });
+    return { rects: out, w: base.width, h: base.height };
+  }
+  // Arrow from box a[0] to box a[1] as a quadratic curve. If the straight line would pass
+  // behind another box, bend it (trying bigger and bigger bends) until it clears.
+  function arrowGeometry(rects, a, W, H) {
+    var r1 = rects[a[0]], r2 = rects[a[1]];
+    var c1 = { x: r1.x + r1.w / 2, y: r1.y + r1.h / 2 }, c2 = { x: r2.x + r2.w / 2, y: r2.y + r2.h / 2 };
+    var dx = c2.x - c1.x, dy = c2.y - c1.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    var rev = S.s4.arrows.some(function (b) { return b[0] === a[1] && b[1] === a[0]; });
+    var others = Object.keys(rects).filter(function (k) { return k !== a[0] && k !== a[1]; }).map(function (k) { return rects[k]; });
+    function build(off) {
+      var mx = (c1.x + c2.x) / 2 + nx * off, my = (c1.y + c2.y) / 2 + ny * off;
+      var p1 = edgePoint(r1, mx, my, 2), p2 = edgePoint(r2, mx, my, 4);
+      // control point so the curve passes through (mx, my) at t = 0.5
+      var cx = 2 * mx - (p1.x + p2.x) / 2, cy = 2 * my - (p1.y + p2.y) / 2;
+      return { x1: p1.x, y1: p1.y, cx: cx, cy: cy, x2: p2.x, y2: p2.y };
+    }
+    function hits(g) {
+      var n = 0;
+      for (var i = 1; i < 24; i++) {
+        var t = i / 24, u = 1 - t;
+        var x = u * u * g.x1 + 2 * u * t * g.cx + t * t * g.x2, y = u * u * g.y1 + 2 * u * t * g.cy + t * t * g.y2;
+        if (W && (x < 4 || x > W - 4 || y < 4 || y > H - 4)) { n += 2; continue; }
+        for (var j = 0; j < others.length; j++) {
+          var r = others[j];
+          if (x > r.x - 6 && x < r.x + r.w + 6 && y > r.y - 6 && y < r.y + r.h + 6) { n++; break; }
+        }
+      }
+      return n;
+    }
+    var base = rev ? 14 : 0, best = null, bestHits = Infinity;
+    var tries = [0, 30, -30, 60, -60, 95, -95, 135, -135, 180, -180];
+    for (var i = 0; i < tries.length; i++) {
+      var g = build(base + tries[i]), n = hits(g);
+      if (n < bestHits) { best = g; bestHits = n; }
+      if (n === 0) break;
+    }
+    return best;
+  }
+  function drawArrows() {
+    var svg = document.getElementById("arrowSvg");
+    if (!svg) return;
+    var g = slotRects(); if (!g) return;
+    var ns = "http://www.w3.org/2000/svg";
+    svg.setAttribute("viewBox", "0 0 " + g.w + " " + g.h);
+    svg.innerHTML = '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1d2433"/></marker>' +
+      '<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#a32222"/></marker></defs>';
+    S.s4.arrows.forEach(function (a) {
+      if (!g.rects[a[0]] || !g.rects[a[1]]) return;
+      var p = arrowGeometry(g.rects, a, g.w, g.h);
+      var bad = S.s4.arrowsChecked && !arrowOk(a[0], a[1]);
+      var halo = document.createElementNS(ns, "path");
+      halo.setAttribute("d", "M" + p.x1 + " " + p.y1 + " Q" + p.cx + " " + p.cy + " " + p.x2 + " " + p.y2);
+      halo.setAttribute("fill", "none");
+      halo.setAttribute("stroke", "#fff"); halo.setAttribute("stroke-width", "7"); halo.setAttribute("stroke-linecap", "round"); halo.setAttribute("opacity", ".85");
+      var ln = halo.cloneNode();
+      ln.setAttribute("stroke", bad ? "#a32222" : "#1d2433"); ln.setAttribute("stroke-width", "3"); ln.setAttribute("opacity", "1");
+      if (bad) ln.setAttribute("stroke-dasharray", "7 5");
+      ln.setAttribute("marker-end", bad ? "url(#ahb)" : "url(#ah)");
+      svg.appendChild(halo); svg.appendChild(ln);
+    });
+  }
+  var resizeTimer;
+  window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(drawArrows, 80); });
+
+  function cyclePicture() {
+    var g = slotRects();
+    var scale = 2, W = Math.max(g.w, 300), H = g.h + 40;
+    var cv = document.createElement("canvas");
+    cv.width = W * scale; cv.height = H * scale;
+    var x = cv.getContext("2d");
+    x.scale(scale, scale);
+    x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, H);
+    // bands
+    var wrap = document.getElementById("ncwrap").getBoundingClientRect();
+    [["air", "#d8edfb", "AIR"], ["land", "#efdc98", "ON THE SAVANNA"], ["soil", "#b08560", "IN THE SOIL"]].forEach(function (b) {
+      var el = document.querySelector(".band." + b[0]).getBoundingClientRect();
+      x.fillStyle = b[1]; x.fillRect(el.left - wrap.left, el.top - wrap.top, el.width, el.height);
+      x.fillStyle = b[0] === "soil" ? "#fff" : "#333"; x.font = "bold 11px sans-serif";
+      x.fillText(b[2], el.left - wrap.left + 10, el.top - wrap.top + 14);
+    });
+    // boxes
+    NC_SLOTS.forEach(function (s) {
+      var r = g.rects[s.id];
+      x.fillStyle = "#ffffff"; x.strokeStyle = "#1b6e3a"; x.lineWidth = 2.5;
+      roundRect(x, r.x, r.y, r.w, r.h, 8); x.fill(); x.stroke();
+      x.fillStyle = "#1d2433"; x.font = "bold 14px sans-serif";
+      wrapText(x, NC_NAME[S.s4.place[s.id]] || "", r.x + 8, r.y + 20, r.w - 16, 17);
+    });
+    // arrows (on top, with a white halo so they stay readable)
+    S.s4.arrows.forEach(function (a) {
+      var p = arrowGeometry(g.rects, a, g.w, g.h);
+      [["#ffffff", 7], ["#1d2433", 3]].forEach(function (st) {
+        x.strokeStyle = st[0]; x.lineWidth = st[1]; x.lineCap = "round";
+        x.beginPath(); x.moveTo(p.x1, p.y1); x.quadraticCurveTo(p.cx, p.cy, p.x2, p.y2); x.stroke();
+      });
+      x.fillStyle = "#1d2433";
+      var ang = Math.atan2(p.y2 - p.cy, p.x2 - p.cx);
+      x.beginPath(); x.moveTo(p.x2, p.y2);
+      x.lineTo(p.x2 - 13 * Math.cos(ang - .42), p.y2 - 13 * Math.sin(ang - .42));
+      x.lineTo(p.x2 - 13 * Math.cos(ang + .42), p.y2 - 13 * Math.sin(ang + .42));
+      x.closePath(); x.fill();
+    });
+    x.fillStyle = "#1d2433"; x.font = "13px sans-serif";
+    x.fillText("Nitrogen cycle on the savanna. Arrows show where the nitrogen goes.", 10, g.h + 26);
+    return cv;
+  }
+  function roundRect(x, X, Y, w, hh, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + hh, r); x.arcTo(X + w, Y + hh, X, Y + hh, r); x.arcTo(X, Y + hh, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
+  function wrapText(x, text, X, Y, maxW, lh) {
+    var words = text.split(" "), line = "";
+    words.forEach(function (w) {
+      var test = line ? line + " " + w : w;
+      if (x.measureText(test).width > maxW && line) { x.fillText(line, X, Y); Y += lh; line = w; } else line = test;
+    });
+    x.fillText(line, X, Y);
+  }
+  function picMsg(kind, text) { var m = document.getElementById("picMsg"); if (m) { m.innerHTML = ""; m.appendChild(fb(kind, text)); } }
+  function copyCyclePicture() {
+    var cv = cyclePicture();
+    cv.toBlob(function (blob) {
+      if (navigator.clipboard && window.ClipboardItem) {
+        navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]).then(function () {
+          picMsg("good", "Picture copied. Go to your doc, click under \"Screenshot:\" and press Ctrl + V.");
+        }, function () { picMsg("info", "Your browser would not copy the picture here. Press Show picture, then right-click it and choose Copy image."); });
+      } else picMsg("info", "Your browser can't copy pictures. Press Show picture, then right-click it and choose Copy image.");
+    }, "image/png");
+  }
+  function showCyclePicture() {
+    var box = document.getElementById("picBox");
+    box.innerHTML = "";
+    var img = h("img", { class: "cyclepic", src: cyclePicture().toDataURL("image/png"),
+      alt: "My nitrogen cycle: " + S.s4.arrows.map(function (a) { return NC_NAME[a[0]] + " to " + NC_NAME[a[1]]; }).join("; ") });
+    box.appendChild(img);
+    picMsg("info", "Right-click the picture (or touch and hold it) and choose Copy image, then paste it into your doc. You can also choose Save image.");
+  }
+
+  /* ------------------------------------------------------------------
+     SCREEN 6: STATION 5, CHECKPOINT
+     ------------------------------------------------------------------ */
+  function renderQ(q, n, challenge) {
+    var rec = S.s5[q.id] || { tries: [] };
+    var box = h("section", { class: "q" + (challenge ? " challenge" : ""), "aria-labelledby": "qh-" + q.id });
+    box.appendChild(h("h3", { id: "qh-" + q.id }, n + ". " + q.q));
+    var ch = h("div", { class: "choices", role: "group", "aria-labelledby": "qh-" + q.id });
+    q.opts.forEach(function (o, i) {
+      var tried = rec.tries.indexOf(i) >= 0;
+      var cls = tried ? (i === q.a ? "right" : "wrong") : "";
+      ch.appendChild(h("button", { type: "button", class: cls, "data-focus": q.id + "-" + i, disabled: rec.solved && i !== q.a ? true : null,
+        onclick: function () {
+          if (rec.solved) return;
+          if (rec.tries.indexOf(i) < 0) rec.tries.push(i);
+          if (rec.first === undefined) rec.first = i;
+          rec.solved = i === q.a;
+          S.s5[q.id] = rec; save();
+          say((i === q.a ? "Correct. " : "Not quite. ") + q.why[i]);
+          rerender(q.id + "-" + i);
+        } }, String.fromCharCode(65 + i) + ". " + o));
+    });
+    box.appendChild(ch);
+    if (rec.tries.length) {
+      var last = rec.tries[rec.tries.length - 1];
+      box.appendChild(fb(last === q.a ? "good" : "bad", q.why[last] + (last === q.a ? "" : " Try another answer.")));
+    }
+    return box;
+  }
+  function renderS5() {
+    main.append(
+      h("h2", null, "Station 5: Checkpoint"),
+      h("p", null, "Five quick questions. You get feedback right away; if you miss one, read the feedback and try again. Your first answer is saved for your results."));
+    CHECKPOINT.forEach(function (q, i) { main.appendChild(renderQ(q, i + 1, false)); });
+    if (ADVANCED) {
+      main.appendChild(h("h3", null, "Challenge questions ★"));
+      CHALLENGE.forEach(function (q, i) { main.appendChild(renderQ(q, CHECKPOINT.length + i + 1, true)); });
+    }
+    if (DONE.s5()) {
+      var first = CHECKPOINT.filter(function (q) { return S.s5[q.id].first === q.a; }).length;
+      main.appendChild(fb("good", "Checkpoint done. Right on the first try: " + first + " of 5."));
+    }
+    main.appendChild(docNote("answer the four wrap-up questions."));
+    main.appendChild(navRow("s4", "finish", "Finish →"));
+  }
+
+  /* ------------------------------------------------------------------
+     SCREEN 7: FINISH
+     ------------------------------------------------------------------ */
+  function resultsText() {
+    var L = [];
+    L.push("Lesson 14 Digestion Lab results");
+    L.push("");
+    L.push("Table 1. Energy released by digesting beef proteins");
+    var t1 = 0;
+    BEEF.forEach(function (c, i) { var n = cutsIn(i); t1 += n; L.push("Beef protein " + (i + 1) + ": " + n + " bonds broken, " + fmt(n * KCAL_PER_BOND) + " kcal released"); });
+    L.push("Total: " + t1 + " bonds broken, " + fmt(t1 * KCAL_PER_BOND) + " kcal released");
+    L.push("");
+    L.push("Table 2. Energy used to build lion proteins");
+    var t2 = 0;
+    LION.forEach(function (p, i) { var n = linksIn(i); t2 += n; L.push(p.name + ": " + n + " bonds formed, " + fmt(n * KCAL_PER_BOND) + " kcal used"); });
+    L.push("Total: " + t2 + " bonds formed, " + fmt(t2 * KCAL_PER_BOND) + " kcal used");
+    L.push("Net energy from protein: " + fmt(t1 * KCAL_PER_BOND - t2 * KCAL_PER_BOND) + " kcal");
+    L.push("");
+    L.push("Table 3. Energy available from one cellulose molecule");
+    var o = S.s3.ok;
+    L.push("Bonds in the model: " + (o.model ? S.s3.inp.model : "not finished"));
+    L.push("Bonds in a real molecule (x100): " + (o.real ? S.s3.inp.real : "not finished"));
+    L.push("Energy available: " + (o.kcal ? fmt(Number(String(S.s3.inp.kcal).replace(/[,\s]/g, ""))) + " kcal" : "not finished"));
+    L.push("Element missing from cellulose: " + (S.s3.elem === "N" ? "nitrogen (N)" : "not finished"));
+    L.push("");
+    L.push("Nitrogen cycle: " + (DONE.s4() ? "complete, all cards and arrows correct" : "not finished"));
+    if (S.s4.arrows.length) S.s4.arrows.forEach(function (a) { L.push("  " + NC_NAME[a[0]] + " -> " + NC_NAME[a[1]]); });
+    L.push("");
+    L.push("Checkpoint (first answer, then result)");
+    var qs = CHECKPOINT.concat(ADVANCED ? CHALLENGE : []);
+    qs.forEach(function (q, i) {
+      var r = S.s5[q.id];
+      var star = i >= CHECKPOINT.length ? " (challenge)" : "";
+      if (!r || r.first === undefined) { L.push((i + 1) + "." + star + " not answered"); return; }
+      L.push((i + 1) + "." + star + " " + q.q);
+      L.push("   First answer: " + q.opts[r.first] + (r.first === q.a ? " (correct)" : " (incorrect)"));
+      if (r.first !== q.a) L.push("   " + (r.solved ? "Correct answer found: " + q.opts[q.a] : "Not solved yet"));
+    });
+    var firstRight = CHECKPOINT.filter(function (q) { return S.s5[q.id] && S.s5[q.id].first === q.a; }).length;
+    L.push("Checkpoint score (first try): " + firstRight + " / " + CHECKPOINT.length);
+    return L.join("\n");
+  }
+  function summaryTable(head, rows, cap) {
+    var tb = h("tbody");
+    rows.forEach(function (r, i) { tb.appendChild(h("tr", { class: i === rows.length - 1 && r[0] === "Total" ? "total" : "" }, r.map(function (c) { return h("td", null, String(c)); }))); });
+    return h("div", { class: "tablewrap" }, h("table", { class: "data" }, h("caption", { style: "text-align:left;font-weight:700;padding:6px 0" }, cap),
+      h("thead", null, h("tr", null, head.map(function (x) { return h("th", null, x); }))), tb));
+  }
+  function renderFinish() {
+    var stations = ["s1", "s2", "s3", "s4", "s5"];
+    var notDone = stations.filter(function (s) { return !DONE[s](); });
+    main.append(h("h2", null, "Finish"), progressBar());
+    if (notDone.length) main.appendChild(fb("info", "Not finished yet: " + notDone.map(function (s) { return "Station " + s.slice(1); }).join(", ") + ". You can still copy what you have."));
+    else main.appendChild(fb("good", "All five stations are complete. Great work!"));
+
+    var r1 = BEEF.map(function (c, i) { return [i + 1, cutsIn(i), fmt(cutsIn(i) * 10)]; });
+    r1.push(["Total", totalCuts(), fmt(totalCuts() * 10)]);
+    var r2 = LION.map(function (p, i) { return [p.name, linksIn(i), fmt(linksIn(i) * 10)]; });
+    r2.push(["Total", totalLinks(), fmt(totalLinks() * 10)]);
+    var o = S.s3.ok;
+    main.append(
+      summaryTable(["Beef protein", "Bonds broken", "Energy released (kcal)"], r1, "Table 1"),
+      summaryTable(["Lion protein", "Bonds formed", "Energy used (kcal)"], r2, "Table 2"),
+      summaryTable(["Carbohydrate", "Bonds in model", "Bonds in real molecule (×100)", "Energy available (kcal)"],
+        [["Cellulose", o.model ? 5 : "–", o.real ? fmt(500) : "–", o.kcal ? fmt(5000) : "–"]], "Table 3"),
+      h("p", null, h("strong", null, "Net energy: "), "protein " + fmt(totalCuts() * 10 - totalLinks() * 10) + " kcal vs. one cellulose molecule " + (o.kcal ? "5,000" : "?") + " kcal."));
+
+    var ta = h("textarea", { class: "results", id: "resultsText", readonly: true, "aria-label": "Your results as text" });
+    ta.value = resultsText();
+    var msg = h("div", { id: "copyMsg", "aria-live": "polite" });
+    main.append(
+      h("h3", null, "Copy my results"),
+      h("p", null, "This copies your table numbers and checkpoint answers so you can paste them into your Google Doc (Ctrl + V)."),
+      h("button", { type: "button", class: "btn", id: "copyBtn", onclick: function () {
+        function done() { msg.innerHTML = ""; msg.appendChild(fb("good", "Copied! Paste it into your Google Doc with Ctrl + V.")); }
+        function fallback() {
+          ta.focus(); ta.select();
+          var ok = false; try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+          msg.innerHTML = "";
+          msg.appendChild(ok ? fb("good", "Copied! Paste it into your Google Doc with Ctrl + V.") : fb("info", "The text below is selected. Press Ctrl + C to copy it."));
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, fallback);
+        else fallback();
+      } }, "Copy my results"), msg, ta,
+      h("div", { class: "card" },
+        h("h3", { style: "margin-top:0" }, "Before you're done"),
+        h("ol", null,
+          h("li", null, "Finish the wrap-up questions and rate yourself on each learning target in your Google Doc."),
+          h("li", null, h("strong", null, "Take the Lesson 14 Exit Check"), " (the Google Form linked in your doc). Do it on your own, without your notes."))),
+      navRow("s5", null));
+  }
+
+  /* ------------------------------------------------------------------
+     START OVER
+     ------------------------------------------------------------------ */
+  var confirmBox = document.getElementById("confirmBox");
+  function closeConfirm() { confirmBox.hidden = true; document.getElementById("startOver").focus(); }
+  document.getElementById("startOver").addEventListener("click", function () {
+    confirmBox.hidden = false; document.getElementById("confirmNo").focus();
+  });
+  document.getElementById("confirmNo").addEventListener("click", closeConfirm);
+  confirmBox.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { e.stopPropagation(); closeConfirm(); }
+    if (e.key === "Tab") { // keep focus inside the dialog
+      var a = document.getElementById("confirmNo"), b = document.getElementById("confirmYes");
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); b.focus(); }
+      else if (!e.shiftKey && document.activeElement === b) { e.preventDefault(); a.focus(); }
+    }
+  });
+  document.getElementById("confirmYes").addEventListener("click", function () {
+    confirmBox.hidden = true;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    S = freshState(); s2msg = null; s3fb = {}; selCard = null; arrowFrom = null;
+    save(); go("start"); say("Progress erased. Starting over.");
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && drag) {
+      if (drag.ghost) drag.ghost.remove();
+      if (drag.over) drag.over.classList.remove("dragover");
+      if (drag.started) { suppressClick = true; setTimeout(function () { suppressClick = false; }, 0); }
+      drag = null; say("Drag cancelled."); return;
+    }
+    if (e.key === "Escape" && (selCard || arrowFrom)) { selCard = null; arrowFrom = null; say("Selection cleared."); rerender(); }
+  });
+
+  // Expose a tiny hook for automated testing.
+  window.__lab = { state: function () { return S; }, totals: function () {
+    return { released: totalCuts() * KCAL_PER_BOND, used: totalLinks() * KCAL_PER_BOND, cellulose: S.s3.ok.kcal ? 5 * CELLULOSE_SCALE * KCAL_PER_BOND : null };
+  }, LION: LION, BEEF: BEEF, NC_REQUIRED: NC_REQUIRED, CHECKPOINT: CHECKPOINT, CHALLENGE: CHALLENGE };
+
+  render();
+})();
+</script>
+</body>
+</html>

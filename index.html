@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<!-- Interactives Lab gallery. Hosted on GitHub Pages; embedded in Google Sites with Insert > Embed > By URL.
+     Regents page:  .../index.html?course=regents    IB page: .../index.html?course=ib
+     Set embed height to 900px. To add an interactive, add one entry to the INTERACTIVES list below. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactives Lab | Mrs. Purver's Biology</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --green:#1E6B3A; --green-deep:#134A27; --green-light:#DDF2E3; --purple:#5B2A86; --purple-light:#EFE6F8; --ink:#1B1B1F; --muted:#454552; --focus:#F2A900; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Atkinson Hyperlegible", Verdana, Arial, sans-serif; color:var(--ink); background:#fff; }
+  .wrap { max-width:1100px; margin:0 auto; padding:12px 14px 30px; }
+  h1 { font-family:Lexend, Arial, sans-serif; color:var(--purple); font-size:26px; margin:4px 0 4px; }
+  .intro { margin:0 0 12px; font-size:17px; }
+  .controls { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; background:var(--green-light); border-radius:18px; padding:12px 14px; }
+  .controls label { display:flex; flex-direction:column; font-weight:700; font-size:16px; gap:4px; flex:1 1 200px; }
+  input, select { font:17px "Atkinson Hyperlegible", Verdana, Arial, sans-serif; min-height:48px; padding:8px 12px; border:3px solid var(--green); border-radius:12px; background:#fff; color:var(--ink); }
+  .clear { font:700 16px Lexend, Arial, sans-serif; min-height:48px; padding:8px 18px; border-radius:999px; border:3px solid var(--purple); background:#fff; color:var(--purple); cursor:pointer; }
+  :focus-visible { outline:4px solid var(--focus); outline-offset:3px; }
+  .count { margin:12px 2px 6px; font-weight:700; color:var(--green-deep); }
+  .unit-title { font-family:Lexend, Arial, sans-serif; color:var(--green-deep); font-size:21px; margin:18px 0 8px; padding-bottom:4px; border-bottom:4px dotted var(--purple-light); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:16px; list-style:none; padding:0; margin:0; }
+  .card { border:3px solid var(--green); border-radius:20px; overflow:hidden; display:flex; flex-direction:column; background:#fff; }
+  .card.ib { border-color:var(--purple); }
+  .card img { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; background:var(--green-light); }
+  .body { padding:10px 14px 14px; display:flex; flex-direction:column; gap:6px; flex:1; }
+  .tags { display:flex; gap:6px; flex-wrap:wrap; }
+  .tag { font-size:14px; font-weight:700; border-radius:999px; padding:2px 10px; background:var(--green-light); color:var(--green-deep); }
+  .card.ib .tag.course { background:var(--purple-light); color:var(--purple); }
+  .card h3 { font-family:Lexend, Arial, sans-serif; font-size:19px; margin:2px 0 0; }
+  .card p { margin:0; font-size:16px; color:var(--muted); flex:1; }
+  .launch {
+    display:inline-flex; justify-content:center; align-items:center; gap:6px; margin-top:6px; min-height:50px; padding:8px 16px;
+    font:700 18px Lexend, Arial, sans-serif; color:#fff; background:var(--green); border-radius:999px; text-decoration:none;
+  }
+  .card.ib .launch { background:var(--purple); }
+  .launch:hover { filter:brightness(1.12); }
+  .soon { opacity:.85; }
+  .soon .launch { background:#6B6B78; pointer-events:none; }
+  .empty { font-size:18px; padding:20px; background:var(--purple-light); border-radius:16px; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1 id="title">🧪 Interactives Lab</h1>
+  <p class="intro">Pick an activity and press <strong>Launch</strong>. It opens in a new tab, so this page stays open.</p>
+
+  <div class="controls" role="search">
+    <label>Search
+      <input id="q" type="search" placeholder="Try: digestion, cells, DNA" autocomplete="off">
+    </label>
+    <label id="courseWrap">Course
+      <select id="course"><option value="">All courses</option><option value="regents">Regents Biology</option><option value="ib">IB Biology SL</option></select>
+    </label>
+    <label>Unit
+      <select id="unit"><option value="">All units</option></select>
+    </label>
+    <button class="clear" id="clear" type="button">Clear</button>
+  </div>
+  <p class="count" id="count" role="status"></p>
+  <div id="results"></div>
+</main>
+
+<script>
+/* ======== EDIT HERE: one entry per interactive ========
+   course: "regents" or "ib"
+   unit:   the unit name exactly as you want it shown (cards are grouped by this)
+   url:    link to the interactive (a file in this GitHub Pages site, or any https link)
+   thumb:  image in the thumbs/ folder;  alt: describe the picture in a few words
+   status: "live" or "soon" (soon = shows the card but the button is greyed out)      */
+const INTERACTIVES = [
+  {
+    course: "regents", unit: "Africa Unit", order: 14,
+    title: "Lesson 14 Digestion Lab: Lion vs. Elephant",
+    desc: "Break proteins into amino acids, zoom into cellulose, and build a savanna nitrogen cycle.",
+    url: "digestion-lab.html",
+    thumb: "thumbs/thumb-digestion-lab.png",
+    alt: "Cartoon lion and elephant on a savanna with an acacia tree",
+    keywords: "digestion enzymes protein amino acids cellulose herbivore carnivore nitrogen cycle savanna",
+    status: "live"
+  }
+  /* , { course:"ib", unit:"Theme A: Unity and Diversity", order:1, title:"...", desc:"...", url:"...",
+         thumb:"thumbs/thumb-placeholder.png", alt:"...", keywords:"...", status:"soon" } */
+];
+/* ===================================================== */
+
+const COURSE_NAME = { regents: "Regents Biology", ib: "IB Biology SL" };
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const lockedCourse = params.get('course');
+if (lockedCourse && COURSE_NAME[lockedCourse]) {
+  $('course').value = lockedCourse;
+  $('courseWrap').hidden = true;
+  $('title').textContent = (lockedCourse === 'ib' ? '🧬 IB ' : '🧪 Regents ') + 'Interactives Lab';
+}
+function fillUnits() {
+  const c = $('course').value, keep = $('unit').value;
+  const units = [...new Set(INTERACTIVES.filter(x => !c || x.course === c).map(x => x.unit))].sort();
+  $('unit').innerHTML = '<option value="">All units</option>' + units.map(u => `<option>${u}</option>`).join('');
+  if (units.includes(keep)) $('unit').value = keep;
+}
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
+function render() {
+  const q = $('q').value.trim().toLowerCase(), c = $('course').value, u = $('unit').value;
+  const list = INTERACTIVES.filter(x => (!c || x.course === c) && (!u || x.unit === u) &&
+      (!q || (x.title + ' ' + x.desc + ' ' + x.unit + ' ' + (x.keywords || '')).toLowerCase().includes(q)))
+    .sort((a, b) => a.unit.localeCompare(b.unit) || (a.order || 0) - (b.order || 0));
+  $('count').textContent = list.length === 1 ? '1 activity found' : list.length + ' activities found';
+  if (!list.length) {
+    const none = !INTERACTIVES.some(x => !c || x.course === c);
+    $('results').innerHTML = none
+      ? '<p class="empty">🌱 New interactives for this course are coming soon. Check back later!</p>'
+      : '<p class="empty">No activities match that search yet. Try a different word, or press <strong>Clear</strong>.</p>';
+    return;
+  }
+  const groups = {};
+  list.forEach(x => (groups[x.unit] = groups[x.unit] || []).push(x));
+  $('results').innerHTML = Object.entries(groups).map(([unit, items]) =>
+    `<h2 class="unit-title">${esc(unit)}</h2><ul class="grid">` + items.map(x => `
+      <li class="card ${x.course === 'ib' ? 'ib' : ''} ${x.status === 'soon' ? 'soon' : ''}">
+        <img src="${esc(x.thumb)}" alt="${esc(x.alt)}" loading="lazy">
+        <div class="body">
+          <div class="tags"><span class="tag course">${COURSE_NAME[x.course]}</span><span class="tag">${esc(x.unit)}</span></div>
+          <h3>${esc(x.title)}</h3>
+          <p>${esc(x.desc)}</p>
+          ${x.status === 'soon'
+            ? '<span class="launch" aria-disabled="true">Coming soon</span>'
+            : `<a class="launch" href="${esc(x.url)}" target="_blank" rel="noopener">Launch ▶<span class="sr"> ${esc(x.title)} (opens in a new tab)</span></a>`}
+        </div>
+      </li>`).join('') + '</ul>').join('');
+}
+$('q').addEventListener('input', render);
+$('course').addEventListener('change', () => { fillUnits(); render(); });
+$('unit').addEventListener('change', render);
+$('clear').addEventListener('click', () => { $('q').value = ''; if (!lockedCourse) $('course').value = ''; fillUnits(); $('unit').value = ''; render(); $('q').focus(); });
+fillUnits(); render();
+</script>
+</body>
+</html>
