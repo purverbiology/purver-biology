@@ -145,7 +145,7 @@ table.data tr.row-ok td{background:#f3faf5}
 <script>
 /* ===================== TEACHER SETTINGS ===================== */
 /* Paste the phenomenon video link here (YouTube, Google Drive, or an .mp4 link). */
-const VIDEO_URL = "https://www.youtube.com/watch?v=XiatC6zfrDQ";
+const VIDEO_URL = "https://drive.google.com/file/d/1J3StRxrCXzXIpJuTfA7eAhgpyLtmvao-/view?usp=sharing";
 /* Optional: a link to the Exit Check (leave "" to show only a reminder). */
 const EXIT_CHECK_URL = "";
 /* Text alternative for the video, shown under it. Edit to match your video. */
@@ -191,7 +191,7 @@ const VIDEO_DESCRIPTION = "Aerial counts of elephants in Tsavo, Kenya, rose from
   <div class="two-col">
     <div class="card">
       <h2 id="h-s1" tabindex="-1">Station 1 · Observe</h2>
-      <p>Watch the video. It starts muted: use the speaker button in the player to turn the sound on.</p>
+      <p id="videoNote">Watch the video. It starts muted: use the speaker button in the player to turn the sound on.</p>
       <div class="video-box" id="videoBox"></div>
       <details style="margin-top:8px"><summary>Read a text description of the video</summary><p id="videoDesc"></p></details>
     </div>
@@ -520,6 +520,7 @@ function videoEmbed(u){
 function renderS1(){
   const box = $('videoBox'); box.innerHTML = '';
   const v = videoEmbed(VIDEO_URL.trim());
+  if (v && /drive\.google\.com/.test(v.src)) $('videoNote').textContent = 'Watch the video. Press play, and use the speaker button in the player to change the volume.';
   if (!v){
     const d = document.createElement('div'); d.className='video-missing';
     d.textContent = 'The video has not been added yet. Read the text description below, or ask your teacher for the link.';
