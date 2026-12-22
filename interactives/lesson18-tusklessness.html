@@ -132,12 +132,15 @@ tr.hint .look{display:inline}
 /* ===================== TEACHER SETTINGS ===================== */
 /* The video for Station 1 (YouTube, Google Drive, or an .mp4 link). Change it only here. */
 const VIDEO_URL = "https://www.youtube.com/watch?v=IxJDUrDH9v4";
-/* Optional: stop the YouTube video automatically after this many seconds (0 = play to the end). */
-const VIDEO_STOP_SECONDS = 0;
+/* Stop the YouTube video automatically after this many seconds (0 = play to the end).
+   162 = 2:42, just after Joyce Poole describes the "high proportion of tusklessness".
+   Keep it before 4:48, where the video gives the answer to the Station 3 prediction.
+   If you change the video or this time, also change the stop note in Station 1. */
+const VIDEO_STOP_SECONDS = 162;
 /* Backup link shown under the video, for when YouTube is blocked. */
 const VIDEO_PAGE_URL = "https://www.biointeractive.org/classroom-resources/selection-tuskless-elephants";
 /* Text alternative for the opening of the video. */
-const VIDEO_DESCRIPTION = "Scientists, including elephant researcher Joyce Poole, watch elephant families in Gorongosa National Park in Mozambique, Africa. They notice something unusual: many of the adult female elephants have no tusks. The scientists ask why so many females lack tusks.";
+const VIDEO_DESCRIPTION = "Joyce Poole has studied elephants in Africa for over 40 years. She works with local scientists in Gorongosa National Park in Mozambique. Over 90% of the park's elephants were killed during a civil war that lasted from 1977 to 1992. The park is now protected, and the elephant population is slowly growing back. The scientists notice something unusual: many of the females have no tusks. On her first day there in 2011, Poole met a group of fifty elephants, and most of them were tuskless.";
 /* Optional: a link to the Exit Check (leave "" to show only a reminder). */
 const EXIT_CHECK_URL = "";
 /* Challenge questions: add ?advanced=1 to the end of this page's address.
@@ -187,7 +190,7 @@ const EXIT_CHECK_URL = "";
   <div class="two-col">
     <div class="card">
       <h2 id="h-s1" tabindex="-1">Station 1 · Phenomenon</h2>
-      <p class="stopnote"><b>✋ Watch only the opening.</b> Pause the video when the scientists ask <b>why so many females have no tusks</b>. The rest gives away the ending!</p>
+      <p class="stopnote"><b>✋ Stop at 2:42.</b> That is right after scientist Joyce Poole says most of the elephants she met had no tusks. <b>Why do so many females lack tusks?</b> The rest of the video gives away the answer!</p>
       <div class="video-box" id="videoBox"></div>
       <p class="muted" style="margin:.5em 0">Video won't play? <a id="videoLink" target="_blank" rel="noopener">Watch it on the HHMI BioInteractive site (opens in a new tab)</a>.</p>
       <details><summary>Read a text description of the opening</summary><p id="videoDesc"></p></details>
@@ -228,7 +231,7 @@ const EXIT_CHECK_URL = "";
   <div class="two-col">
     <div class="card">
       <h2 id="h-s3" tabindex="-1">Station 3 · Survivors</h2>
-      <p>During Mozambique's civil war (1977 to 1992), about 90% of the elephants in Gorongosa were killed, many for their ivory. This graph compares how many <b>females</b> have no tusks.</p>
+      <p>During Mozambique's civil war (1977 to 1992), over 90% of the elephants in Gorongosa were killed, many for their ivory. This graph compares how many <b>females</b> have no tusks.</p>
       <div class="chart" id="barChart"></div>
     </div>
     <div class="card">
