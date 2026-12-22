@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 17: Population Maps</title>
+<style>
+:root{
+  --ink:#1d2433; --muted:#525c70; --bg:#f6f4ef; --card:#ffffff; --line:#d6d0c2;
+  --accent:#1f5f8b; --accent-bg:#e6f0f7; --ok:#16693a; --ok-bg:#e3f3e8;
+  --bad:#a8231b; --bad-bg:#fcebea; --focus:#ffbf47;
+  --herb:#2e7d4f; --carn:#b0462a;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Segoe UI",Roboto,Arial,Helvetica,sans-serif;font-size:17px;line-height:1.45;color:var(--ink);background:var(--bg);overflow-x:hidden}
+h1,h2,h3{line-height:1.2;margin:.2em 0 .5em}
+h1{font-size:1.6rem} h2{font-size:1.4rem} h3{font-size:1.1rem}
+p{margin:.4em 0 .8em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Header and progress */
+header{background:#22313f;color:#fff;padding:8px 18px}
+.head-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:1260px;margin:0 auto}
+.head-row .brand{font-weight:700;font-size:1.05rem;margin-right:auto}
+.badge{background:#ffd76a;color:#3a2a00;border-radius:999px;padding:2px 10px;font-size:.85rem;font-weight:700}
+.btn-ghost{background:transparent;border:2px solid #ffffffaa;color:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+.btn-ghost:hover{background:#ffffff22}
+nav.tabs{max-width:1260px;margin:8px auto 0;display:flex;gap:6px;flex-wrap:wrap}
+nav.tabs button{background:#33475a;color:#fff;border:2px solid transparent;border-radius:8px 8px 0 0;padding:5px 12px;cursor:pointer;font-size:.95rem}
+nav.tabs button[aria-current="step"]{background:var(--bg);color:var(--ink);font-weight:700}
+.progress-wrap{max-width:1260px;margin:10px auto 0;display:flex;align-items:center;gap:12px;font-size:.92rem}
+.progress{flex:1;height:14px;background:#ffffff33;border-radius:999px;overflow:hidden;max-width:420px}
+.progress > div{height:100%;background:#7fd19b;width:0;transition:width .3s}
+
+main{max-width:1260px;margin:0 auto;padding:14px 18px 40px}
+section.screen{display:none}
+section.screen.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:14px}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer;font-weight:600}
+.btn:hover{filter:brightness(1.1)}
+.btn.secondary{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+.btn.small{padding:5px 12px;font-size:.92rem}
+.btn[aria-pressed="true"]{background:#123a55;color:#fff;border-color:#123a55}
+.nav-row{display:flex;justify-content:space-between;gap:12px;margin-top:8px}
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.two-col{grid-template-columns:1fr}}
+
+/* Feedback */
+.fb{font-size:.95rem;border-radius:8px;padding:6px 10px;margin-top:6px}
+.fb:empty{display:none}
+.fb.ok{background:var(--ok-bg);color:var(--ok);border-left:5px solid var(--ok)}
+.fb.bad{background:var(--bad-bg);color:var(--bad);border-left:5px solid var(--bad)}
+.fb.info{background:var(--accent-bg);color:#123a55;border-left:5px solid var(--accent)}
+input.ok{border-color:var(--ok)!important;background:var(--ok-bg)}
+input.bad{border-color:var(--bad)!important;background:var(--bad-bg)}
+input[type=text],input:not([type]),textarea{border:2px solid #9aa3b2;border-radius:6px;padding:5px 8px;background:#fff}
+.st-ok{color:var(--ok);font-weight:600}
+.st-bad{color:var(--bad);font-weight:600}
+
+/* Start */
+.driving{font-size:1.25rem;font-weight:600;background:var(--accent-bg);border-left:6px solid var(--accent);padding:12px 16px;border-radius:8px}
+.targets li{margin:.3em 0}
+.station-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+@media (max-width:800px){.station-list{grid-template-columns:1fr}}
+.station-list button{text-align:left;background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.station-list button:hover{border-color:var(--accent)}
+.station-list .st-status{display:block;font-size:.88rem;margin-top:4px}
+
+/* Station 1: map */
+.s1-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1000px){.s1-layout{grid-template-columns:1fr}}
+.map-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 8px}
+.map-frame{position:relative;width:100%;margin:0 auto;border:2px solid #9aa3b2;border-radius:8px;overflow:hidden;background:#efe6cf;touch-action:none;user-select:none;-webkit-user-select:none}
+.map-frame:focus-visible{outline:4px solid var(--focus);outline-offset:2px}
+.map-frame img,.map-frame > svg.sketch{display:block;width:100%;height:auto;pointer-events:none}
+.map-frame svg.overlay{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.river-label{position:absolute;transform:translate(-50%,-50%);background:#ffffffe6;border:2px solid #1565c0;color:#0d3c78;border-radius:6px;padding:0 6px;font-size:.8rem;font-weight:700;pointer-events:none;white-space:nowrap}
+.pen{position:absolute;width:26px;height:26px;transform:translate(-50%,-50%);pointer-events:none;display:none}
+.pen::before,.pen::after{content:"";position:absolute;background:#000;box-shadow:0 0 0 2px #fff}
+.pen::before{left:12px;top:0;width:2px;height:26px}
+.pen::after{top:12px;left:0;height:2px;width:26px}
+.map-frame:focus .pen{display:block}
+.kbd-help{font-size:.88rem;color:var(--muted);margin:6px 0 0}
+kbd{border:1px solid #9aa3b2;border-bottom-width:2px;border-radius:4px;padding:0 4px;font-size:.85em;background:#fff}
+.calib{margin-top:8px;font-size:.85rem}
+.calib textarea{width:100%;height:80px;font-family:Consolas,monospace;font-size:.8rem}
+
+/* sort */
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:50px;padding:8px;border:2px dashed var(--line);border-radius:10px;background:#fbfaf6}
+.sort-card{background:#fff;border:2px solid #7b8597;border-radius:8px;padding:6px 12px;cursor:grab;touch-action:none;user-select:none;font-weight:600}
+.sort-card[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-bg);box-shadow:0 0 0 3px var(--accent)}
+.sort-card.dragging{opacity:.35}
+.drag-ghost{position:fixed;z-index:1000;pointer-events:none;background:#fff;border:2px solid var(--accent);border-radius:8px;padding:6px 12px;font-weight:600;box-shadow:0 6px 16px #0003}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.bin{border:3px solid #9aa3b2;border-radius:12px;padding:8px 10px;min-height:96px;background:#fff}
+.bin.over{border-color:var(--accent);background:var(--accent-bg)}
+.bin-btn{width:100%;background:#f1ede3;border:2px solid #9aa3b2;border-radius:8px;padding:6px;cursor:pointer;font-weight:700;font-size:1rem}
+.bin-btn:hover{background:#e7e1d2}
+.bin ul{list-style:none;padding:0;margin:6px 0 0}
+.bin li{font-size:.86rem;border-top:1px solid var(--line);padding:4px 0}
+.bin li b{display:block;font-size:.93rem}
+
+/* multiple choice */
+.mc{border:0;padding:0;margin:0}
+.mc legend{font-weight:600;margin-bottom:4px;padding:0}
+.mc label{display:flex;gap:8px;align-items:flex-start;border:2px solid var(--line);border-radius:8px;padding:6px 10px;margin:5px 0;cursor:pointer;background:#fff}
+.mc label:hover{border-color:var(--accent)}
+.mc input{margin-top:5px;flex:none;width:18px;height:18px}
+.mc label.chosen-ok{border-color:var(--ok);background:var(--ok-bg)}
+.mc label.chosen-bad{border-color:var(--bad);background:var(--bad-bg)}
+
+/* Station 2 */
+.s2-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1000px){.s2-layout{grid-template-columns:1fr}}
+table.data{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+table.data th,table.data td{border:1px solid var(--line);padding:3px 8px}
+table.data th{background:#efeadf;text-align:center}
+table.data td.n{text-align:right}
+table.data td.sp{font-weight:600}
+.tagset{display:flex;gap:4px;justify-content:center}
+.tagset button{width:38px;height:34px;border:2px solid #7b8597;border-radius:6px;background:#fff;font-weight:800;cursor:pointer}
+.tagset button[aria-pressed="true"]{background:#123a55;color:#fff;border-color:#123a55}
+td.chk{width:40px;text-align:center;font-weight:800}
+tr.row-ok td{background:#f3faf5}
+tr.row-bad td{background:#fdf4f3}
+.legend-key{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;margin:6px 0}
+.tot-grid{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 10px;align-items:center}
+.tot-grid .hd{font-weight:700;text-align:center}
+.tot-grid input{width:100%;text-align:right}
+.locked{opacity:.55}
+.chart-box svg{width:100%;height:auto;display:block}
+
+/* Station 3 */
+.s3-layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1000px){.s3-layout{grid-template-columns:1fr}}
+.slider{margin-bottom:12px}
+.slider label{display:flex;justify-content:space-between;font-weight:600}
+.slider input[type=range]{width:100%;height:30px}
+.slider output{font-weight:800;color:var(--accent)}
+.sim-box svg{width:100%;height:auto;display:block}
+.qcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.qnum{font-weight:800;color:var(--accent)}
+.inline-q{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.inline-q input{width:130px;text-align:right}
+textarea.long{width:100%;min-height:70px;resize:vertical}
+
+/* Finish */
+.summary li{margin:.3em 0}
+#resultsText{width:100%;height:200px;font-family:Consolas,monospace;font-size:.85rem}
+</style>
+</head>
+<body>
+<script>
+/* ===================== TEACHER SETTINGS ===================== */
+/* The Tsavo herd map from packet page 7. Save the image in the SAME folder as this page
+   (interactives/) with this exact name, or change the name here. If the file can't be found,
+   the page shows a built-in sketch map so students can still finish. */
+const MAP_IMAGE = "tsavo-herd-map.png";
+/* Text alternative for your map image (read aloud by screen readers). */
+const MAP_ALT = "Map of Tsavo East and Tsavo West National Parks in Kenya. Dots show elephant herds. The dots are packed most tightly along the Galana River in Tsavo East and along the Tsavo and Voi Rivers, and are spread thinly over the open dry plains.";
+/* River corridors and the densest-herd area, in percent of the map's width and height
+   (0,0 = top left, 100,100 = bottom right). They are set for the built-in sketch map.
+   To match your own image, open this page with ?calibrate=1 at the end of the address,
+   draw along each river or around the densest area, and paste the numbers it gives you. */
+const RIVER_PATHS = [
+  {name:"Athi River",  points:[[18,4],[24,12],[31,21],[37,29],[42,35]]},
+  {name:"Tsavo River", points:[[12,76],[18,68],[25,59],[32,50],[38,42],[42,35]]},
+  {name:"Galana River",points:[[42,35],[50,38],[58,36],[66,39],[74,40],[83,38],[96,43]]},
+  {name:"Voi River",   points:[[46,78],[54,74],[62,71],[70,66],[80,61]]}
+];
+const DENSE_ZONES = [
+  {name:"Galana River corridor", points:[[43,28],[56,28],[70,31],[76,33],[76,47],[64,47],[52,46],[43,43]]}
+];
+/* Optional: a link to the Exit Check (leave "" to show only a reminder). */
+const EXIT_CHECK_URL = "";
+/* ============================================================= */
+</script>
+
+<a class="sr-only" href="#main">Skip to the lesson</a>
+<header>
+  <div class="head-row">
+    <span class="brand">Lesson 17 · Population Maps</span>
+    <span class="badge" id="advBadge" hidden>Challenge mode on</span>
+    <button class="btn-ghost" id="startOver" type="button">Start over</button>
+  </div>
+  <nav class="tabs" aria-label="Lesson screens" id="tabs"></nav>
+  <div class="progress-wrap">
+    <div class="progress" role="progressbar" aria-label="Stations complete" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="progBar"><div id="progFill"></div></div>
+    <span id="progText">0 of 3 stations complete</span>
+  </div>
+</header>
+
+<main id="main">
+<!-- ============ START ============ -->
+<section class="screen" id="screen-start" aria-labelledby="h-start">
+  <div class="card">
+    <h1 id="h-start" tabindex="-1">Population Maps: Tsavo, Kenya</h1>
+    <p class="driving">Why do Tsavo's elephants crowd into some places and not others, and how do predator and prey populations affect each other?</p>
+    <h2>Learning targets</h2>
+    <ul class="targets">
+      <li>I can use a map to find patterns in where a population lives and explain them with biotic and abiotic factors.</li>
+      <li>I can explain what carrying capacity is and how limiting factors keep a population near it.</li>
+      <li>I can use population data to compare trophic levels and decide whether an ecosystem is stable.</li>
+    </ul>
+    <h2>Your three stations</h2>
+    <div class="station-list" id="stationList"></div>
+    <p class="muted">Your work saves in this browser as you go. Come back to this page on the same Chromebook and it will still be here.</p>
+    <div class="nav-row"><span></span><button class="btn" type="button" data-go="s1">Begin Station 1 →</button></div>
+  </div>
+</section>
+
+<!-- ============ STATION 1 ============ -->
+<section class="screen" id="screen-s1" aria-labelledby="h-s1">
+  <div class="s1-layout">
+    <div class="card">
+      <h2 id="h-s1" tabindex="-1">Station 1 · Read the map</h2>
+      <p style="margin:0"><b>Draw a loop</b> around the place where the herds are packed <b>most tightly</b>: hold the mouse button (or your finger) down and draw all the way around.</p>
+      <div class="map-tools">
+        <button class="btn secondary small" type="button" id="riverBtn" aria-pressed="false">Show river corridors</button>
+        <button class="btn secondary small" type="button" id="clearLoop">Erase my loop</button>
+      </div>
+      <div class="map-frame" id="mapFrame" tabindex="0" role="application" aria-roledescription="drawing map" aria-label="Tsavo herd map. Use the arrow keys to move the pen, Space to drop a point, Enter to close the loop." aria-describedby="mapAlt">
+        <img id="mapImg" alt="">
+        <svg class="overlay" id="overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div id="riverLabels"></div>
+        <div class="pen" id="pen"></div>
+      </div>
+      <details class="small" style="margin-top:6px"><summary>Map description (text version)</summary><p id="mapAlt" class="muted" style="margin:4px 0 0"></p></details>
+      <p class="kbd-help">Keyboard: click or Tab to the map, then <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> move the pen (hold <kbd>Shift</kbd> for big steps), <kbd>Space</kbd> drops a point, <kbd>Enter</kbd> closes the loop, <kbd>Backspace</kbd> removes a point, <kbd>Esc</kbd> erases.</p>
+      <div class="fb" id="loopFb" role="status" aria-live="polite"></div>
+      <div class="calib" id="calibBox" hidden>
+        <b>Teacher calibration mode.</b> Draw along a river or around the densest area, then copy the numbers below into RIVER_PATHS or DENSE_ZONES at the top of the file.
+        <textarea id="calibOut" readonly aria-label="Coordinates of your last line"></textarea>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h3>Sort the map features</h3>
+        <p style="margin-top:0">Is each feature <b>biotic</b> (living, or made by living things) or <b>abiotic</b> (nonliving)?</p>
+        <p class="muted small" style="margin:0 0 6px">Drag a card into a box, <b>or</b> click a card and then click a box. Keyboard: Tab to a card, press Enter, then Tab to a box and press Enter.</p>
+        <div class="pool" id="pool" aria-label="Cards to sort"></div>
+        <div class="fb" id="sortFb" role="status" aria-live="polite"></div>
+        <div class="bins">
+          <div class="bin" data-bin="biotic"><button class="bin-btn" type="button" data-bin="biotic">🌿 Biotic (living)</button><ul></ul></div>
+          <div class="bin" data-bin="abiotic"><button class="bin-btn" type="button" data-bin="abiotic">🪨 Abiotic (nonliving)</button><ul></ul></div>
+        </div>
+        <p id="sortCount" class="muted small" style="margin:6px 0 0"></p>
+      </div>
+      <div class="card">
+        <fieldset class="mc" id="mc1"></fieldset>
+        <div class="fb" id="mc1fb" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav-row"><button class="btn secondary" type="button" data-go="start">← Start</button><button class="btn" type="button" data-go="s2">Station 2 →</button></div>
+</section>
+
+<!-- ============ STATION 2 ============ -->
+<section class="screen" id="screen-s2" aria-labelledby="h-s2">
+  <div class="s2-layout">
+    <div class="card">
+      <h2 id="h-s2" tabindex="-1">Station 2 · Predators and prey</h2>
+      <p style="margin-top:0">These are Tsavo's animal counts in 2010 and 2016. Tag each species by what it eats.</p>
+      <div class="legend-key"><span><b>H</b> = herbivore (eats only plants)</span><span><b>O</b> = omnivore (eats plants and animals)</span><span><b>C</b> = carnivore (eats animals)</span></div>
+      <table class="data">
+        <caption class="sr-only">Tsavo animal counts in 2010 and 2016, with buttons to tag each species H, O or C</caption>
+        <thead><tr><th scope="col">Species</th><th scope="col">2010</th><th scope="col">2016</th><th scope="col">Tag (H, O or C)</th><th scope="col"><span class="sr-only">Check</span>✓?</th></tr></thead>
+        <tbody id="spBody"></tbody>
+      </table>
+      <div class="fb" id="tagFb" role="status" aria-live="polite"></div>
+      <p id="tagCount" class="muted small" style="margin:6px 0 0"></p>
+    </div>
+
+    <div>
+      <div class="card" id="totCard">
+        <h3>Group totals</h3>
+        <p id="totLock" class="muted small" style="margin-top:0">Tag all 10 species first, then add up each group.</p>
+        <div class="tot-grid" id="totGrid">
+          <span></span><span class="hd">2010</span><span class="hd">2016</span>
+          <label for="t-H-2010"><b>Herbivores</b></label><input id="t-H-2010" inputmode="numeric" autocomplete="off" aria-label="Herbivores total 2010"><input id="t-H-2016" inputmode="numeric" autocomplete="off" aria-label="Herbivores total 2016">
+          <label for="t-O-2010"><b>Omnivores</b></label><input id="t-O-2010" inputmode="numeric" autocomplete="off" aria-label="Omnivores total 2010"><input id="t-O-2016" inputmode="numeric" autocomplete="off" aria-label="Omnivores total 2016">
+          <label for="t-C-2010"><b>Carnivores</b></label><input id="t-C-2010" inputmode="numeric" autocomplete="off" aria-label="Carnivores total 2010"><input id="t-C-2016" inputmode="numeric" autocomplete="off" aria-label="Carnivores total 2016">
+        </div>
+        <div class="fb" id="totFb" role="status" aria-live="polite"></div>
+      </div>
+      <div class="card" id="chartCard" hidden>
+        <h3>Herbivores vs. carnivores</h3>
+        <div class="chart-box" id="chartBox"></div>
+        <p class="muted small" id="chartNote" style="margin:4px 0 0"></p>
+        <div id="advS2" hidden>
+          <h3 style="margin-top:12px">Challenge: ratios</h3>
+          <p class="small" style="margin-top:0">How many herbivores were there <b>for every 1 carnivore</b>? Divide, then round to one decimal place.</p>
+          <div class="inline-q"><label for="r2010">2010: <input id="r2010" inputmode="decimal" autocomplete="off"> to 1</label></div>
+          <div class="fb" id="r2010fb" role="status"></div>
+          <div class="inline-q"><label for="r2016">2016: <input id="r2016" inputmode="decimal" autocomplete="off"> to 1</label></div>
+          <div class="fb" id="r2016fb" role="status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="nav-row"><button class="btn secondary" type="button" data-go="s1">← Station 1</button><button class="btn" type="button" data-go="s3">Station 3 →</button></div>
+</section>
+
+<!-- ============ STATION 3 ============ -->
+<section class="screen" id="screen-s3" aria-labelledby="h-s3">
+  <div class="s3-layout">
+    <div class="card">
+      <h2 id="h-s3" tabindex="-1">Station 3 · Carrying capacity</h2>
+      <p style="margin-top:0">100 zebras move into a new grassland. Choose how many <b>lions</b> live there and how much <b>grass</b> grows, then press <b>Run</b> to see 20 years.</p>
+      <div class="slider"><label for="lionSl">Lions <output id="lionOut" for="lionSl"></output></label><input type="range" id="lionSl" min="0" max="25" step="1"></div>
+      <div class="slider"><label for="grassSl">Grass <output id="grassOut" for="grassSl"></output></label><input type="range" id="grassSl" min="1" max="5" step="1"></div>
+      <button class="btn" type="button" id="runBtn">▶ Run 20 years</button>
+      <div class="fb" id="runFb" role="status" aria-live="polite"></div>
+      <details style="margin-top:8px" class="small"><summary>How the model works</summary>
+        <p>Each year, zebras have babies. The more crowded the grassland was last year, the fewer babies survive, because the grass was eaten down. Each lion eats about 3% of the zebras. Grass regrows slowly, so a big herd can eat more than the land can replace.</p></details>
+      <p class="muted small">Try at least two runs: one with very few lions and one where the line levels off.</p>
+    </div>
+    <div>
+      <div class="card sim-box">
+        <svg id="simSvg" viewBox="0 0 720 340" role="img" aria-labelledby="simDesc"><desc id="simDesc">Graph of zebra population over 20 years. Press Run to draw a line.</desc></svg>
+        <details class="small"><summary>Show the numbers</summary><p id="simNums" class="muted"></p></details>
+      </div>
+      <div class="card">
+        <div class="qcard"><div><span class="qnum">1.</span> Run a simulation where the zebra line <b>levels off</b>. The <b>carrying capacity</b> is the largest population the area can support over time. Read it from your graph: about how many zebras is it?</div>
+          <div class="inline-q"><label for="ccIn">Carrying capacity: <input id="ccIn" inputmode="numeric" autocomplete="off"> zebras</label><button class="btn small" type="button" id="ccBtn">Check</button></div>
+          <div class="fb" id="ccFb" role="status" aria-live="polite"></div></div>
+        <div class="qcard"><fieldset class="mc" id="mc2"></fieldset><div class="fb" id="mc2fb" role="status" aria-live="polite"></div></div>
+        <div class="qcard" id="advS3" hidden><div><span class="qnum">C.</span> <b>Challenge:</b> Explain why a large drop in predators can <b>later hurt</b> the herbivores. Use the words <i>carrying capacity</i> and <i>limiting factor</i>.</div>
+          <label for="whyIn" class="sr-only">Your explanation</label><textarea id="whyIn" class="long"></textarea>
+          <button class="btn small" type="button" id="whyBtn">Check my ideas</button>
+          <div class="fb" id="whyFb" role="status" aria-live="polite"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav-row"><button class="btn secondary" type="button" data-go="s2">← Station 2</button><button class="btn" type="button" data-go="finish">Finish →</button></div>
+</section>
+
+<!-- ============ FINISH ============ -->
+<section class="screen" id="screen-finish" aria-labelledby="h-fin">
+  <div class="two-col">
+    <div class="card">
+      <h2 id="h-fin" tabindex="-1">Finish</h2>
+      <ul class="summary" id="summary"></ul>
+      <div class="fb info" id="exitBox"></div>
+    </div>
+    <div class="card">
+      <h3>Copy my results</h3>
+      <p>Click the button, then paste (Ctrl+V) into your Google Doc.</p>
+      <button class="btn" type="button" id="copyBtn">Copy my results</button>
+      <div class="fb" id="copyFb" role="status"></div>
+      <label for="resultsText" class="sr-only">Your results as text</label>
+      <textarea id="resultsText" readonly style="margin-top:8px"></textarea>
+    </div>
+  </div>
+  <div class="nav-row"><button class="btn secondary" type="button" data-go="s3">← Station 3</button><span></span></div>
+</section>
+</main>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Data ---------- */
+const SPECIES = [
+  {id:'zebra',     name:'Zebra',           y10:3044, y16:15795, n:'H', hint:'Zebras graze: they spend most of the day eating grass.'},
+  {id:'wildebeest',name:'Wildebeest',      y10:805,  y16:8700,  n:'H', hint:'Wildebeest travel long distances to follow fresh grass.'},
+  {id:'gazelle',   name:"Grant's gazelle", y10:2825, y16:11338, n:'H', hint:'Gazelles nibble grass, leaves and shoots.'},
+  {id:'buffalo',   name:'Water buffalo',   y10:652,  y16:1070,  n:'H', hint:'Buffalo graze on grass in big herds near water.'},
+  {id:'elephant',  name:'Elephant',        y10:1098, y16:1284,  n:'H', hint:'Elephants eat grass, leaves, bark and fruit. Are any of those animals?'},
+  {id:'giraffe',   name:'Giraffe',         y10:2707, y16:4296,  n:'H', hint:'Giraffes stretch up to browse leaves from acacia trees.'},
+  {id:'warthog',   name:'Warthog',         y10:249,  y16:71,    n:'O', hint:'Warthogs dig up roots and bulbs, but they also eat insects, eggs and dead animals.'},
+  {id:'lion',      name:'Lion',            y10:695,  y16:347,   n:'C', hint:'Lions hunt zebras, wildebeest and buffalo.'},
+  {id:'hyena',     name:'Hyena',           y10:616,  y16:120,   n:'C', hint:'Hyenas hunt and scavenge meat, and their jaws crack bones.'},
+  {id:'cheetah',   name:'Cheetah',         y10:395,  y16:133,   n:'C', hint:'Cheetahs sprint after gazelles to eat them.'}
+];
+const NICHE_NAME = {H:'herbivore', O:'omnivore', C:'carnivore'};
+const TOTALS = {H:{2010:11131, 2016:42483}, O:{2010:249, 2016:71}, C:{2010:1706, 2016:600}};
+const RATIO = {2010:6.5, 2016:70.8};
+
+const CARDS = [
+  {id:'rivers', name:'Rivers', bin:'abiotic', hint:'Is water alive? Think about what a river is made of.',
+   exp:'Water is nonliving, but every animal in Tsavo needs it to drink.'},
+  {id:'grass', name:'Grass near rivers', bin:'biotic', hint:'Grass grows, uses sunlight and makes seeds. What does that tell you?',
+   exp:'Grass is a living producer. It grows thickest where there is water.'},
+  {id:'plain', name:'Open dry plain', bin:'abiotic', hint:'A plain is land, soil and dry weather. Can it grow or reproduce?',
+   exp:'Dry land and little rain are nonliving conditions. Few plants grow there, so few herds stay.'},
+  {id:'roads', name:'Roads', bin:'abiotic', hint:'People build roads, but is the road itself alive?',
+   exp:'A road is a nonliving, built feature. It splits habitat apart.'},
+  {id:'boundary', name:'Park boundary', bin:'abiotic', hint:'A boundary is a line on a map or a fence. Is it an organism?',
+   exp:'A boundary line or fence is nonliving. It marks where the protected habitat ends.'},
+  {id:'farms', name:'Human farms', bin:'biotic', hint:'Who runs a farm, and what grows and lives on it?',
+   exp:'Farms are people, crops and livestock, all living things competing with elephants for land and water.'}
+];
+
+const MC1 = {
+  q:'Why do elephant herds cluster along the rivers?',
+  opts:[
+    {t:'Elephants must drink a lot of water every day, and the most grass and trees grow where there is water.', ok:true,
+     fb:'Yes! Water (abiotic) lets grass and trees (biotic) grow, so river corridors give elephants both drink and food. That is why herd density is highest there.'},
+    {t:'The rivers keep lions and other predators away from the herds.',
+     fb:'Not quite. Predators need water too, and lions often hunt near rivers. Think about what elephants need every single day.'},
+    {t:'The roads follow the rivers, so elephants walk along the roads.',
+     fb:'Not quite. Turn on "Show river corridors" and compare: does the road follow the rivers?'},
+    {t:'The park boundary runs beside the rivers, so herds stay near the edge.',
+     fb:'Not quite. Look again: most river corridors are deep inside the park, far from its edge.'}
+  ]
+};
+const MC2 = {
+  q:'2. In 2016, Tsavo had 42,483 herbivores but only 600 carnivores. Based on your simulation, what is most likely to happen to the herbivores next?',
+  opts:[
+    {t:'They will keep growing forever, because there are so few predators.',
+     fb:'Look at your run with very few lions. Did the line keep going up forever? What runs out?'},
+    {t:'They will overshoot the carrying capacity, eat the grass faster than it regrows, and then many will die off.', ok:true,
+     fb:'Yes! With few predators, food becomes the main limiting factor. The herd overshoots, the grass runs out, and the population crashes.'},
+    {t:'They will stay at exactly 42,483 every year.',
+     fb:'Populations change from year to year. What did your graph do?'},
+    {t:'The 600 carnivores will quickly eat almost all of them.',
+     fb:'600 carnivores cannot eat 42,000 herbivores quickly. What else limits how many herbivores can live there?'}
+  ]
+};
+
+const GRASS_NAMES = ['','Very little','Little','Medium','Plenty','A lot'];
+const grassText = g => 'grass level ' + g + ' (' + GRASS_NAMES[g].toLowerCase() + ')';
+const SIM_YEARS = 20, START_ZEBRAS = 100;
+
+const params = new URLSearchParams(location.search);
+const ADV = params.get('advanced') === '1';
+const CALIB = params.get('calibrate') === '1';
+const KEY = 'lesson17-population-maps-v1';
+const SCREENS = ['start','s1','s2','s3','finish'];
+const TAB_NAMES = {start:'Start', s1:'1 Map', s2:'2 Predators & prey', s3:'3 Carrying capacity', finish:'Finish'};
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString('en-US');
+const SVGNS = 'http://www.w3.org/2000/svg';
+function num(s){
+  if (s === null || s === undefined) return NaN;
+  const c = String(s).replace(/[,\s]/g,'');
+  if (c === '' || !/^\d*\.?\d+$/.test(c)) return NaN;
+  return Number(c);
+}
+function setFb(el, cls, text){ el.className = 'fb' + (cls ? ' ' + cls : ''); el.textContent = text || ''; }
+function setMark(input, st){ input.classList.remove('ok','bad'); if (st) input.classList.add(st); input.setAttribute('aria-invalid', st === 'bad' ? 'true' : 'false'); }
+function svgEl(tag, attrs, parent){
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+/* ---------- State + storage ---------- */
+function fresh(){
+  return {screen:'start',
+    s1:{loop:[], rivers:false, riversSeen:false, sort:{}, mc:''},
+    s2:{tags:{}, totals:{}, r2010:'', r2016:''},
+    s3:{lions:2, grass:3, last:null, prev:null, runs:0, cc:'', ccOk:false, mc:'', why:''}};
+}
+function load(){
+  const s = fresh();
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw){
+      const o = JSON.parse(raw);
+      if (o && typeof o === 'object'){
+        if (SCREENS.includes(o.screen)) s.screen = o.screen;
+        ['s1','s2','s3'].forEach(k => { if (o[k] && typeof o[k] === 'object') Object.assign(s[k], o[k]); });
+        if (!Array.isArray(s.s1.loop)) s.s1.loop = [];
+        ['sort'].forEach(k => { if (!s.s1[k] || typeof s.s1[k] !== 'object') s.s1[k] = {}; });
+        ['tags','totals'].forEach(k => { if (!s.s2[k] || typeof s.s2[k] !== 'object') s.s2[k] = {}; });
+      }
+    }
+  } catch(e){ /* storage blocked or corrupt: start fresh */ }
+  return s;
+}
+let state = load();
+let saveTimer = null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }, 150);
+}
+
+/* ---------- Geometry ---------- */
+function area(poly){
+  let a = 0;
+  for (let i = 0; i < poly.length; i++){ const [x1,y1] = poly[i], [x2,y2] = poly[(i+1) % poly.length]; a += x1*y2 - x2*y1; }
+  return Math.abs(a) / 2;
+}
+function centroid(poly){
+  let x = 0, y = 0; poly.forEach(p => { x += p[0]; y += p[1]; });
+  return [x / poly.length, y / poly.length];
+}
+function inside(pt, poly){
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++){
+    const [xi,yi] = poly[i], [xj,yj] = poly[j];
+    if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+function simplify(pts, n){
+  if (pts.length <= n) return pts.map(p => [Math.round(p[0]*10)/10, Math.round(p[1]*10)/10]);
+  const out = [];
+  for (let i = 0; i < n; i++){ const p = pts[Math.round(i * (pts.length - 1) / (n - 1))]; out.push([Math.round(p[0]*10)/10, Math.round(p[1]*10)/10]); }
+  return out;
+}
+
+/* ---------- Completion checks ---------- */
+function loopResult(){
+  const L = state.s1.loop;
+  if (!L || L.length < 3) return {ok:false, empty:true};
+  const a = area(L) / 100;              // percent of the map
+  const c = centroid(L);
+  const hit = DENSE_ZONES.find(z => inside(c, z.points) || inside(centroid(z.points), L) ||
+    z.points.filter(p => inside(p, L)).length >= Math.ceil(z.points.length * 0.4));
+  const nearRiver = RIVER_PATHS.find(r => r.points.some(p => inside(p, L)));
+  return {ok: !!hit && a >= 1 && a <= 30, hit, a, nearRiver};
+}
+function sortDone(){ return CARDS.every(c => state.s1.sort[c.id] === c.bin); }
+function mcOk(def, v){ const o = def.opts[Number(v)]; return !!(o && o.ok); }
+function s1Done(){ return loopResult().ok && sortDone() && mcOk(MC1, state.s1.mc); }
+function tagsDone(){ return SPECIES.every(s => state.s2.tags[s.id] === s.n); }
+function totalOk(g, y){ return num(state.s2.totals[g + '-' + y]) === TOTALS[g][y]; }
+function totalsDone(){ return ['H','O','C'].every(g => totalOk(g,2010) && totalOk(g,2016)); }
+function s2Done(){ return tagsDone() && totalsDone(); }
+function s3Done(){ return state.s3.ccOk && mcOk(MC2, state.s3.mc); }
+const DONE = {s1:s1Done, s2:s2Done, s3:s3Done};
+
+/* ---------- Navigation + progress ---------- */
+function buildTabs(){
+  const nav = $('tabs'); nav.innerHTML = '';
+  SCREENS.forEach(s => { const b = document.createElement('button'); b.type = 'button'; b.dataset.go = s; b.id = 'tab-' + s; nav.appendChild(b); });
+}
+function updateProgress(){
+  const n = ['s1','s2','s3'].filter(s => DONE[s]()).length;
+  $('progFill').style.width = (n / 3 * 100) + '%';
+  $('progBar').setAttribute('aria-valuenow', n);
+  $('progText').textContent = n + ' of 3 stations complete';
+  SCREENS.forEach(s => {
+    const b = $('tab-' + s); if (!b) return;
+    const done = DONE[s] && DONE[s]();
+    b.textContent = TAB_NAMES[s];
+    if (done){ const t = document.createElement('span'); t.textContent = ' ✓'; b.appendChild(t);
+      const sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = ' (complete)'; b.appendChild(sr); }
+    if (s === state.screen) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');
+  });
+  const list = $('stationList'); list.innerHTML = '';
+  [['s1','Station 1 · Read the map','Circle the densest herds and connect them to water'],
+   ['s2','Station 2 · Predators and prey','Tag each species, total the groups, compare'],
+   ['s3','Station 3 · Carrying capacity','Run a zebra and lion simulation']].forEach(([id,name,desc]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.go = id;
+    const done = DONE[id]();
+    b.innerHTML = '<b></b><span class="muted" style="display:block;font-size:.9rem"></span><span class="st-status"></span>';
+    b.children[0].textContent = name; b.children[1].textContent = desc;
+    b.children[2].textContent = done ? '✓ Complete' : '○ Not finished yet';
+    b.children[2].className = 'st-status ' + (done ? 'st-ok' : 'muted');
+    list.appendChild(b);
+  });
+}
+function show(screen, focus){
+  if (!SCREENS.includes(screen)) screen = 'start';
+  state.screen = screen; save();
+  SCREENS.forEach(s => $('screen-' + s).classList.toggle('active', s === screen));
+  if (screen === 'finish') renderFinish();
+  if (screen === 's1') sizeMap();
+  updateProgress();
+  if (focus){ window.scrollTo(0,0); const h = $('screen-' + screen).querySelector('[tabindex="-1"]'); if (h) h.focus({preventScroll:true}); }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-go]');
+  if (t) show(t.dataset.go, true);
+});
+$('startOver').addEventListener('click', () => {
+  if (!confirm('Start over? This erases all of your answers on this computer.')) return;
+  try { localStorage.removeItem(KEY); } catch(e){}
+  clearTimeout(saveTimer);
+  state = fresh();
+  location.reload();
+});
+
+/* =====================================================================
+   STATION 1: map, loop, sort, multiple choice
+   ===================================================================== */
+let mapAspect = 4/3;       // width / height
+function sizeMap(){
+  // Keep the whole map on screen: height at most ~58% of the window.
+  const maxH = Math.max(260, window.innerHeight * 0.52);
+  $('mapFrame').style.maxWidth = Math.round(maxH * mapAspect) + 'px';
+}
+window.addEventListener('resize', sizeMap);
+
+/* Built-in sketch map (used only if MAP_IMAGE can't be loaded) */
+function rng(seed){ return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+const PARK = [[8,30],[20,14],[34,8],[50,3],[70,4],[88,10],[95,24],[94,50],[84,64],[66,78],[50,90],[34,94],[18,88],[6,66]];
+function pointOnPath(pts, t){
+  const segs = []; let total = 0;
+  for (let i = 1; i < pts.length; i++){ const d = Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]); segs.push(d); total += d; }
+  let d = t * total;
+  for (let i = 0; i < segs.length; i++){
+    if (d <= segs[i] || i === segs.length - 1){ const f = segs[i] ? Math.min(1, d / segs[i]) : 0; const a = pts[i], b = pts[i+1];
+      return [a[0] + (b[0]-a[0]) * f, a[1] + (b[1]-a[1]) * f, b[0]-a[0], b[1]-a[1]]; }
+    d -= segs[i];
+  }
+}
+function buildSketch(){
+  const W = 400, H = 300, X = x => x * W / 100, Y = y => y * H / 100;
+  const pts = arr => arr.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ');
+  const s = svgEl('svg', {viewBox:'0 0 400 300', class:'sketch', role:'img', 'aria-label':'Sketch map of Tsavo with dots for elephant herds'});
+  const defs = svgEl('defs', {}, s);
+  const pat = svgEl('pattern', {id:'farmPat', width:6, height:6, patternUnits:'userSpaceOnUse', patternTransform:'rotate(45)'}, defs);
+  svgEl('rect', {width:6, height:6, fill:'#e9d8a6'}, pat); svgEl('line', {x1:0, y1:0, x2:0, y2:6, stroke:'#a07b2c', 'stroke-width':2}, pat);
+  svgEl('rect', {x:0, y:0, width:400, height:300, fill:'#efe6cf'}, s);
+  // farms outside the park
+  [[[0,78],[14,84],[24,92],[24,100],[0,100]], [[68,84],[86,74],[100,70],[100,100],[62,100]]].forEach(f =>
+    svgEl('polygon', {points:pts(f), fill:'url(#farmPat)', stroke:'#a07b2c', 'stroke-width':1}, s));
+  // park
+  svgEl('polygon', {points:pts(PARK), fill:'#e3d9a8', stroke:'#4a3f1c', 'stroke-width':2.5, 'stroke-dasharray':'8 4'}, s);
+  // rivers
+  RIVER_PATHS.forEach(r => svgEl('polyline', {points:pts(r.points), fill:'none', stroke:'#4a86c5', 'stroke-width':2.5, 'stroke-linejoin':'round'}, s));
+  // road
+  svgEl('polyline', {points:pts([[6,10],[30,40],[46,62],[60,84],[66,100]]), fill:'none', stroke:'#555', 'stroke-width':3}, s);
+  svgEl('polyline', {points:pts([[6,10],[30,40],[46,62],[60,84],[66,100]]), fill:'none', stroke:'#fff', 'stroke-width':1, 'stroke-dasharray':'6 5'}, s);
+  // herd dots
+  const r = rng(17), dots = [];
+  const along = (path, n, spread, from, to) => { for (let i = 0; i < n; i++){
+    const p = pointOnPath(path, from + r() * (to - from)); const len = Math.hypot(p[2], p[3]) || 1;
+    const off = (r() * 2 - 1) * spread; dots.push([p[0] - p[3] / len * off, p[1] + p[2] / len * off]); } };
+  const byName = n => RIVER_PATHS.find(x => x.name === n);
+  if (byName('Galana River')){ along(byName('Galana River').points, 75, 4.5, 0, 0.55); along(byName('Galana River').points, 16, 4, 0.55, 1); }
+  if (byName('Tsavo River')) along(byName('Tsavo River').points, 22, 4, 0, 1);
+  if (byName('Athi River')) along(byName('Athi River').points, 8, 4, 0, 1);
+  if (byName('Voi River')) along(byName('Voi River').points, 16, 4, 0, 1);
+  for (let i = 0; i < 18; i++) dots.push([10 + r() * 85, 6 + r() * 86]);
+  dots.filter(d => inside(d, PARK)).forEach(d => svgEl('circle', {cx:X(d[0]).toFixed(1), cy:Y(d[1]).toFixed(1), r:2.1, fill:'#3b2a1a'}, s));
+  // labels
+  const lab = (t, x, y, size, fill, extra) => { const e = svgEl('text', Object.assign({x:X(x), y:Y(y), 'font-size':size, fill:fill, 'text-anchor':'middle', 'font-family':'Arial', 'font-weight':'700'}, extra || {}), s); e.textContent = t; };
+  lab('TSAVO WEST', 31, 84, 11, '#4a3f1c'); lab('TSAVO EAST', 70, 22, 11, '#4a3f1c');
+  lab('open dry plain', 70, 28, 9, '#6b5a2a', {'font-style':'italic', 'font-weight':'400'});
+  lab('road', 22, 26, 9, '#333', {'font-weight':'400'}); lab('farms', 9, 95, 9, '#6b4b10'); lab('farms', 69, 96, 9, '#6b4b10');
+  // legend
+  const lg = svgEl('g', {transform:'translate(300,250)'}, s);
+  svgEl('rect', {x:-4, y:-4, width:100, height:52, fill:'#ffffffd9', stroke:'#999'}, lg);
+  svgEl('circle', {cx:6, cy:6, r:2.5, fill:'#3b2a1a'}, lg); const t1 = svgEl('text', {x:14, y:9, 'font-size':8.5, 'font-family':'Arial'}, lg); t1.textContent = '= elephant herd';
+  svgEl('line', {x1:0, y1:20, x2:12, y2:20, stroke:'#4a86c5', 'stroke-width':2.5}, lg); const t2 = svgEl('text', {x:14, y:23, 'font-size':8.5, 'font-family':'Arial'}, lg); t2.textContent = '= river';
+  svgEl('line', {x1:0, y1:34, x2:12, y2:34, stroke:'#4a3f1c', 'stroke-width':2, 'stroke-dasharray':'4 2'}, lg); const t3 = svgEl('text', {x:14, y:37, 'font-size':8.5, 'font-family':'Arial'}, lg); t3.textContent = '= park boundary';
+  return s;
+}
+const SKETCH_ALT = 'Sketch map of Tsavo East and Tsavo West parks. A road runs diagonally between them. Four rivers cross the parks: the Athi and Tsavo Rivers join to form the Galana River, which flows east across Tsavo East; the Voi River is in the south. Dots for elephant herds are packed most tightly along the western half of the Galana River, with smaller groups along the Tsavo and Voi Rivers and only a few dots on the open dry plain. Farms lie outside the park boundary in the southwest and southeast corners.';
+
+function initMap(){
+  const img = $('mapImg');
+  const useSketch = () => {
+    img.remove();
+    mapAspect = 4/3;
+    $('mapFrame').insertBefore(buildSketch(), $('overlay'));
+    $('mapAlt').textContent = SKETCH_ALT;
+    sizeMap();
+  };
+  img.addEventListener('load', () => {
+    if (img.naturalWidth && img.naturalHeight) mapAspect = img.naturalWidth / img.naturalHeight;
+    img.alt = MAP_ALT;
+    $('mapAlt').textContent = MAP_ALT;
+    sizeMap();
+  });
+  img.addEventListener('error', useSketch);
+  if (MAP_IMAGE) img.src = MAP_IMAGE; else useSketch();
+}
+
+/* Overlay drawing */
+let drawing = null;          // points being drawn by pointer
+let pen = [50, 50], kbdPts = [];
+function drawOverlay(){
+  const ov = $('overlay'); ov.innerHTML = '';
+  const P = arr => arr.map(p => p[0].toFixed(2) + ',' + p[1].toFixed(2)).join(' ');
+  const labels = $('riverLabels'); labels.innerHTML = '';
+  if (state.s1.rivers){
+    RIVER_PATHS.forEach(r => {
+      svgEl('polyline', {points:P(r.points), fill:'none', stroke:'#1e88e5', 'stroke-opacity':.38, 'stroke-width':30, 'stroke-linecap':'round', 'stroke-linejoin':'round', 'vector-effect':'non-scaling-stroke'}, ov);
+      svgEl('polyline', {points:P(r.points), fill:'none', stroke:'#0d47a1', 'stroke-width':2, 'stroke-dasharray':'6 4', 'vector-effect':'non-scaling-stroke'}, ov);
+      const mid = r.points[Math.floor(r.points.length / 2)];
+      const l = document.createElement('span'); l.className = 'river-label'; l.textContent = '💧 ' + r.name;
+      l.style.left = mid[0] + '%'; l.style.top = mid[1] + '%'; labels.appendChild(l);
+    });
+  }
+  if (CALIB) DENSE_ZONES.forEach(z => svgEl('polygon', {points:P(z.points), fill:'#f0f', 'fill-opacity':.15, stroke:'#909', 'stroke-width':1.5, 'vector-effect':'non-scaling-stroke'}, ov));
+  const L = drawing || (kbdPts.length ? kbdPts : state.s1.loop);
+  if (L && L.length > 1){
+    const closed = !drawing && !kbdPts.length;
+    svgEl(closed ? 'polygon' : 'polyline', {points:P(L), fill: closed ? '#ffbf47' : 'none', 'fill-opacity':.28, stroke:'#000', 'stroke-width':5, 'stroke-linejoin':'round', 'vector-effect':'non-scaling-stroke'}, ov);
+    svgEl(closed ? 'polygon' : 'polyline', {points:P(L), fill:'none', stroke:'#ffbf47', 'stroke-width':2.5, 'stroke-dasharray':'7 4', 'stroke-linejoin':'round', 'vector-effect':'non-scaling-stroke'}, ov);
+  }
+  if (kbdPts.length) kbdPts.forEach(p => svgEl('circle', {cx:p[0], cy:p[1], r:.6, fill:'#000'}, ov));
+  $('pen').style.left = pen[0] + '%'; $('pen').style.top = pen[1] + '%';
+}
+function mapPoint(e){
+  const r = $('overlay').getBoundingClientRect();
+  return [Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)), Math.max(0, Math.min(100, (e.clientY - r.top) / r.height * 100))];
+}
+function finishLoop(pts){
+  if (pts.length < 3 || area(pts) < 20){
+    setFb($('loopFb'), 'bad', 'That loop is too small to see. Draw all the way around an area, ending near where you started.');
+    drawOverlay(); return;
+  }
+  state.s1.loop = simplify(pts, 60);
+  save(); drawOverlay(); checkLoop(true);
+  if (CALIB) $('calibOut').value = JSON.stringify(simplify(pts, 14));
+}
+function checkLoop(announce){
+  const res = loopResult(), fb = $('loopFb');
+  if (res.empty){ setFb(fb, '', ''); updateProgress(); return; }
+  if (res.ok){
+    const extra = state.s1.rivers ? ' Look at the river corridors: your loop sits right on the ' + res.hit.name.replace(' corridor','') + '. Herds crowd where there is water and green plants.'
+                                  : ' Now press "Show river corridors". What runs through your loop?';
+    setFb(fb, 'ok', '✓ Yes! That is where the herds are packed most tightly (your loop covers about ' + Math.max(1, Math.round(res.a)) + '% of the map).' + extra);
+  } else if (res.a > 30){
+    setFb(fb, 'bad', 'Your loop covers about ' + Math.round(res.a) + '% of the map. "Densest" means the most herds in the least space. Draw a tighter loop around the spot where the dots are packed closest together.');
+  } else if (res.a < 1){
+    setFb(fb, 'bad', 'That loop is very small. Draw around the whole crowded area, not just one or two herds.');
+  } else if (res.nearRiver){
+    setFb(fb, 'bad', 'Good thinking: there are herds near the ' + res.nearRiver.name + '. But there is another place where the dots are packed even more tightly. Compare a few areas, then draw again.');
+  } else {
+    setFb(fb, 'bad', 'Not quite. Only a few herds are spread out there. Look for the spot where the dots are crowded closest together, then draw again.');
+  }
+  updateProgress();
+}
+function wireMap(){
+  const frame = $('mapFrame'), ov = $('overlay');
+  ov.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    e.preventDefault(); kbdPts = [];
+    try { ov.setPointerCapture(e.pointerId); } catch(err){}
+    drawing = [mapPoint(e)]; drawOverlay();
+  });
+  ov.addEventListener('pointermove', e => {
+    if (!drawing) return;
+    const p = mapPoint(e), q = drawing[drawing.length - 1];
+    if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.7){ drawing.push(p); drawOverlay(); }
+  });
+  const end = () => { if (!drawing) return; const pts = drawing; drawing = null; finishLoop(pts); };
+  ov.addEventListener('pointerup', end);
+  ov.addEventListener('pointercancel', end);
+  frame.addEventListener('keydown', e => {
+    const step = e.shiftKey ? 6 : 2;
+    const k = e.key;
+    if (k === 'ArrowLeft') pen[0] -= step; else if (k === 'ArrowRight') pen[0] += step;
+    else if (k === 'ArrowUp') pen[1] -= step; else if (k === 'ArrowDown') pen[1] += step;
+    else if (k === ' ' || k === 'Spacebar'){ kbdPts.push(pen.slice()); setFb($('loopFb'), 'info', kbdPts.length + ' point' + (kbdPts.length > 1 ? 's' : '') + ' dropped. ' + (kbdPts.length < 3 ? 'Drop at least 3, then press Enter.' : 'Press Enter to close the loop.')); }
+    else if (k === 'Enter'){ if (kbdPts.length >= 3){ const pts = kbdPts; kbdPts = []; finishLoop(pts); } else setFb($('loopFb'), 'info', 'Drop at least 3 points with Space, then press Enter.'); }
+    else if (k === 'Backspace'){ kbdPts.pop(); }
+    else if (k === 'Escape'){ kbdPts = []; }
+    else return;
+    e.preventDefault();
+    pen = [Math.max(0, Math.min(100, pen[0])), Math.max(0, Math.min(100, pen[1]))];
+    drawOverlay();
+  });
+  $('riverBtn').addEventListener('click', () => {
+    state.s1.rivers = !state.s1.rivers; if (state.s1.rivers) state.s1.riversSeen = true;
+    $('riverBtn').setAttribute('aria-pressed', String(state.s1.rivers));
+    $('riverBtn').textContent = state.s1.rivers ? 'Hide river corridors' : 'Show river corridors';
+    save(); drawOverlay(); if (state.s1.loop.length) checkLoop(false);
+  });
+  $('clearLoop').addEventListener('click', () => { state.s1.loop = []; kbdPts = []; save(); drawOverlay(); checkLoop(false); });
+  $('riverBtn').setAttribute('aria-pressed', String(state.s1.rivers));
+  $('riverBtn').textContent = state.s1.rivers ? 'Hide river corridors' : 'Show river corridors';
+  if (CALIB) $('calibBox').hidden = false;
+  drawOverlay(); checkLoop(false);
+}
+
+/* Sort */
+let selected = null, drag = null;
+function renderSort(){
+  const pool = $('pool'); pool.innerHTML = '';
+  document.querySelectorAll('.bin ul').forEach(u => u.innerHTML = '');
+  CARDS.forEach(c => {
+    if (state.s1.sort[c.id] === c.bin){
+      const li = document.createElement('li'); li.innerHTML = '<b></b><span></span>';
+      li.children[0].textContent = '✓ ' + c.name; li.children[1].textContent = c.exp;
+      document.querySelector('.bin[data-bin="' + c.bin + '"] ul').appendChild(li);
+    } else {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sort-card'; b.dataset.card = c.id;
+      b.textContent = c.name; b.setAttribute('aria-pressed', selected === c.id ? 'true' : 'false');
+      pool.appendChild(b);
+    }
+  });
+  const n = CARDS.filter(c => state.s1.sort[c.id] === c.bin).length;
+  $('sortCount').textContent = n === CARDS.length ? '✓ All 6 features sorted!' : n + ' of 6 sorted.';
+  $('sortCount').className = 'small ' + (n === CARDS.length ? 'st-ok' : 'muted');
+  if (!pool.children.length){ const p = document.createElement('span'); p.className = 'muted'; p.textContent = 'All cards sorted.'; pool.appendChild(p); }
+  updateProgress();
+}
+function place(id, bin){
+  const c = CARDS.find(x => x.id === id); if (!c) return;
+  selected = null;
+  if (c.bin === bin){
+    state.s1.sort[id] = bin; save(); renderSort();
+    setFb($('sortFb'), 'ok', '✓ ' + c.name + ' is ' + bin + '. ' + c.exp);
+    const next = document.querySelector('.sort-card'); if (next) next.focus();
+  } else {
+    renderSort();
+    setFb($('sortFb'), 'bad', 'Not quite. ' + c.hint + ' Try "' + c.name + '" again.');
+    const again = document.querySelector('.sort-card[data-card="' + id + '"]'); if (again) again.focus();
+  }
+}
+function selectCard(id){
+  selected = selected === id ? null : id;
+  document.querySelectorAll('.sort-card').forEach(b => b.setAttribute('aria-pressed', b.dataset.card === selected ? 'true' : 'false'));
+  const c = CARDS.find(x => x.id === selected);
+  setFb($('sortFb'), selected ? 'info' : '', selected ? 'Selected: ' + c.name + '. Now choose Biotic or Abiotic.' : '');
+}
+function binAt(x, y){ const el = document.elementFromPoint(x, y); return el ? el.closest('.bin') : null; }
+function wireSort(){
+  const pool = $('pool');
+  pool.addEventListener('click', e => {
+    const b = e.target.closest('.sort-card'); if (!b) return;
+    if (b.dataset.justDragged){ delete b.dataset.justDragged; return; }
+    selectCard(b.dataset.card);
+  });
+  document.querySelectorAll('.bin-btn').forEach(btn => btn.addEventListener('click', () => {
+    if (!selected){ setFb($('sortFb'), 'info', 'First choose a card, then choose this box.'); return; }
+    place(selected, btn.dataset.bin);
+  }));
+  document.querySelectorAll('.bin').forEach(bin => bin.addEventListener('click', e => {
+    if (e.target.closest('.bin-btn')) return;
+    if (selected) place(selected, bin.dataset.bin);
+  }));
+  pool.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.sort-card'); if (!b || e.button > 0) return;
+    if (e.pointerType === 'mouse') e.preventDefault();
+    drag = {card:b, id:b.dataset.card, x0:e.clientX, y0:e.clientY, ghost:null, pid:e.pointerId};
+  });
+  window.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.pid) return;
+    if (!drag.ghost){
+      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;
+      drag.ghost = document.createElement('div'); drag.ghost.className = 'drag-ghost';
+      drag.ghost.textContent = drag.card.textContent; drag.ghost.setAttribute('aria-hidden','true');
+      document.body.appendChild(drag.ghost); drag.card.classList.add('dragging');
+    }
+    e.preventDefault();
+    drag.ghost.style.left = (e.clientX - 20) + 'px'; drag.ghost.style.top = (e.clientY - 18) + 'px';
+    const over = binAt(e.clientX, e.clientY);
+    document.querySelectorAll('.bin').forEach(bn => bn.classList.toggle('over', bn === over));
+  }, {passive:false});
+  const end = e => {
+    if (!drag || e.pointerId !== drag.pid) return;
+    const d = drag; drag = null;
+    document.querySelectorAll('.bin').forEach(bn => bn.classList.remove('over'));
+    if (!d.ghost) return;
+    d.ghost.remove(); d.card.classList.remove('dragging'); d.card.dataset.justDragged = '1';
+    setTimeout(() => { if (d.card) delete d.card.dataset.justDragged; }, 50);
+    const over = e.type === 'pointerup' ? binAt(e.clientX, e.clientY) : null;
+    if (over) place(d.id, over.dataset.bin);
+  };
+  window.addEventListener('pointerup', end);
+  window.addEventListener('pointercancel', end);
+}
+
+/* Multiple choice (shared) */
+function buildMC(fsId, fbId, def, getVal, setVal){
+  const fs = $(fsId); fs.innerHTML = '';
+  const lg = document.createElement('legend'); lg.textContent = def.q; fs.appendChild(lg);
+  const paint = () => {
+    const v = getVal();
+    fs.querySelectorAll('label').forEach((l, i) => {
+      l.classList.remove('chosen-ok','chosen-bad');
+      if (String(i) === String(v)) l.classList.add(def.opts[i].ok ? 'chosen-ok' : 'chosen-bad');
+    });
+    const o = def.opts[Number(v)];
+    if (v === '' || !o) setFb($(fbId), '', '');
+    else setFb($(fbId), o.ok ? 'ok' : 'bad', (o.ok ? '✓ ' : '✗ ') + o.fb);
+  };
+  def.opts.forEach((o, i) => {
+    const l = document.createElement('label');
+    const r = document.createElement('input'); r.type = 'radio'; r.name = fsId; r.value = String(i);
+    if (String(getVal()) === String(i)) r.checked = true;
+    r.addEventListener('change', () => { setVal(String(i)); save(); paint(); updateProgress(); });
+    const s = document.createElement('span'); s.textContent = String.fromCharCode(65 + i) + '. ' + o.t;
+    l.appendChild(r); l.appendChild(s); fs.appendChild(l);
+  });
+  paint();
+}
+
+/* =====================================================================
+   STATION 2: niche tags, totals, chart, challenge ratios
+   ===================================================================== */
+function renderTags(){
+  const tb = $('spBody'); tb.innerHTML = '';
+  SPECIES.forEach(sp => {
+    const tr = document.createElement('tr');
+    const tag = state.s2.tags[sp.id];
+    if (tag) tr.className = tag === sp.n ? 'row-ok' : 'row-bad';
+    tr.innerHTML = '<td class="sp"></td><td class="n"></td><td class="n"></td><td><div class="tagset" role="group"></div></td><td class="chk"></td>';
+    tr.children[0].textContent = sp.name; tr.children[1].textContent = fmt(sp.y10); tr.children[2].textContent = fmt(sp.y16);
+    const set = tr.children[3].firstChild; set.setAttribute('aria-label', 'Tag for ' + sp.name);
+    ['H','O','C'].forEach(n => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = n;
+      b.setAttribute('aria-label', NICHE_NAME[n] + ' (' + n + ')');
+      b.setAttribute('aria-pressed', tag === n ? 'true' : 'false');
+      b.addEventListener('click', () => {
+        state.s2.tags[sp.id] = n; save(); renderTags(); renderTotals();
+        if (n === sp.n) setFb($('tagFb'), 'ok', '✓ ' + sp.name + ': ' + NICHE_NAME[n] + '. ' + sp.hint);
+        else setFb($('tagFb'), 'bad', '✗ Not ' + NICHE_NAME[n] + '. Hint: ' + sp.hint + ' Try ' + sp.name + ' again.');
+        const again = document.querySelector('#spBody tr:nth-child(' + (SPECIES.indexOf(sp) + 1) + ') button[aria-pressed="true"]'); if (again) again.focus();
+      });
+      set.appendChild(b);
+    });
+    const chk = tr.children[4];
+    if (tag){ chk.textContent = tag === sp.n ? '✓' : '✗'; chk.className = 'chk ' + (tag === sp.n ? 'st-ok' : 'st-bad');
+      const sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = tag === sp.n ? 'correct' : 'try again'; chk.appendChild(sr); }
+    tb.appendChild(tr);
+  });
+  const n = SPECIES.filter(s => state.s2.tags[s.id] === s.n).length;
+  $('tagCount').textContent = n === SPECIES.length ? '✓ All 10 species tagged correctly!' : n + ' of 10 tagged correctly.';
+  $('tagCount').className = 'small ' + (n === SPECIES.length ? 'st-ok' : 'muted');
+  updateProgress();
+}
+const GROUP_WORD = {H:'herbivores', O:'omnivores', C:'carnivores'};
+function totalHint(g, y, v){
+  const members = SPECIES.filter(s => s.n === g);
+  const key = y === 2010 ? 'y10' : 'y16';
+  const diff = v - TOTALS[g][y];
+  if (SPECIES.some(s => s[key] === Math.abs(diff))) return 'Very close: it looks like one species is ' + (diff < 0 ? 'missing' : 'extra or added twice') + '. Check your list of ' + GROUP_WORD[g] + '.';
+  if (members.length === 1) return 'Only one species is an ' + NICHE_NAME[g] + '. Use its ' + y + ' count.';
+  return 'Not yet. Add the ' + y + ' counts of all ' + members.length + ' ' + GROUP_WORD[g] + ' (the rows you tagged ' + g + '). Check each carry.';
+}
+function checkTotal(g, y, announce){
+  const inp = $('t-' + g + '-' + y), v = num(inp.value);
+  state.s2.totals[g + '-' + y] = inp.value; save();
+  if (inp.value.trim() === ''){ setMark(inp, null); return; }
+  if (v === TOTALS[g][y]){ setMark(inp, 'ok'); if (announce) setFb($('totFb'), 'ok', '✓ ' + GROUP_WORD[g][0].toUpperCase() + GROUP_WORD[g].slice(1) + ' in ' + y + ': correct.'); }
+  else { setMark(inp, 'bad'); if (announce) setFb($('totFb'), 'bad', (isNaN(v) ? 'Type a whole number (commas are fine).' : totalHint(g, y, v))); }
+}
+function renderTotals(){
+  const on = tagsDone();
+  $('totLock').textContent = on ? 'Add up each group. Commas are fine. Each box is checked when you press Enter or move on.' : 'Tag all 10 species correctly first, then add up each group.';
+  $('totGrid').classList.toggle('locked', !on);
+  ['H','O','C'].forEach(g => [2010, 2016].forEach(y => {
+    const inp = $('t-' + g + '-' + y);
+    inp.disabled = !on;
+    if (document.activeElement !== inp) inp.value = state.s2.totals[g + '-' + y] || '';
+    if (inp.value) checkTotal(g, y, false);
+  }));
+  const done = on && totalsDone();
+  $('chartCard').hidden = !done;
+  if (done){ drawChart(); setFb($('totFb'), 'ok', '✓ All six totals are correct. Look at the bar graph below.'); }
+  updateProgress();
+}
+function wireTotals(){
+  ['H','O','C'].forEach(g => [2010, 2016].forEach(y => {
+    const inp = $('t-' + g + '-' + y);
+    inp.addEventListener('input', () => {
+      state.s2.totals[g + '-' + y] = inp.value; save();
+      if (num(inp.value) === TOTALS[g][y]){ checkTotal(g, y, true); renderTotals(); }
+      else setMark(inp, null);
+    });
+    inp.addEventListener('change', () => { checkTotal(g, y, true); renderTotals(); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ checkTotal(g, y, true); renderTotals(); } });
+  }));
+}
+function drawChart(){
+  const W = 520, H = 300, m = {l:62, r:12, t:16, b:56};
+  const s = svgEl('svg', {viewBox:'0 0 ' + W + ' ' + H, role:'img', 'aria-labelledby':'chartTitle chartDesc'});
+  const t = svgEl('title', {id:'chartTitle'}, s); t.textContent = 'Herbivores and carnivores in Tsavo, 2010 and 2016';
+  const d = svgEl('desc', {id:'chartDesc'}, s);
+  d.textContent = '2010: 11,131 herbivores and 1,706 carnivores. 2016: 42,483 herbivores and 600 carnivores.';
+  const defs = svgEl('defs', {}, s);
+  const pat = svgEl('pattern', {id:'hatch', width:7, height:7, patternUnits:'userSpaceOnUse', patternTransform:'rotate(45)'}, defs);
+  svgEl('rect', {width:7, height:7, fill:'#b0462a'}, pat); svgEl('line', {x1:0, y1:0, x2:0, y2:7, stroke:'#fff', 'stroke-width':2.5}, pat);
+  const maxV = 45000, ph = H - m.t - m.b, y = v => m.t + ph - v / maxV * ph;
+  for (let v = 0; v <= maxV; v += 5000){
+    svgEl('line', {x1:m.l, x2:W - m.r, y1:y(v), y2:y(v), stroke: v ? '#e4e0d6' : '#333', 'stroke-width': v ? 1 : 1.5}, s);
+    const tx = svgEl('text', {x:m.l - 6, y:y(v) + 4, 'text-anchor':'end', 'font-size':11, fill:'#525c70'}, s); tx.textContent = fmt(v);
+  }
+  const yl = svgEl('text', {transform:'translate(14,' + (m.t + ph / 2) + ') rotate(-90)', 'text-anchor':'middle', 'font-size':12, fill:'#1d2433'}, s); yl.textContent = 'Number of animals';
+  const groups = [2010, 2016], gw = (W - m.l - m.r) / 2, bw = 70;
+  groups.forEach((yr, gi) => {
+    const cx = m.l + gw * gi + gw / 2;
+    [['H','#2e7d4f','Herbivores'],['C','url(#hatch)','Carnivores']].forEach(([g, fill, name], bi) => {
+      const v = TOTALS[g][yr], x = cx - bw - 4 + bi * (bw + 8), top = Math.min(y(v), m.t + ph - 2);
+      svgEl('rect', {x:x, y:top, width:bw, height:m.t + ph - top, fill:fill, stroke:'#1d2433', 'stroke-width':1}, s);
+      const lab = svgEl('text', {x:x + bw / 2, y:top - 5, 'text-anchor':'middle', 'font-size':12, 'font-weight':700, fill:'#1d2433'}, s); lab.textContent = fmt(v);
+      const nm = svgEl('text', {x:x + bw / 2, y:m.t + ph + 15, 'text-anchor':'middle', 'font-size':11, fill:'#1d2433'}, s); nm.textContent = g === 'H' ? 'Herbivores' : 'Carnivores';
+    });
+    const yt = svgEl('text', {x:cx, y:m.t + ph + 36, 'text-anchor':'middle', 'font-size':14, 'font-weight':700}, s); yt.textContent = yr;
+  });
+  $('chartBox').innerHTML = ''; $('chartBox').appendChild(s);
+  $('chartNote').textContent = 'Solid green bars = herbivores. Striped red bars = carnivores. From 2010 to 2016, herbivores almost quadrupled while carnivores fell by about two thirds.';
+}
+function wireRatios(){
+  if (!ADV) return;
+  $('advS2').hidden = false;
+  [2010, 2016].forEach(yr => {
+    const inp = $('r' + yr), fb = $('r' + yr + 'fb');
+    inp.value = state.s2['r' + yr] || '';
+    const check = announce => {
+      state.s2['r' + yr] = inp.value; save();
+      const v = num(inp.value);
+      if (inp.value.trim() === ''){ setMark(inp, null); setFb(fb, '', ''); return; }
+      if (!isNaN(v) && Math.abs(v - RATIO[yr]) <= 0.1){ setMark(inp, 'ok'); setFb(fb, 'ok', '✓ About ' + RATIO[yr] + ' herbivores for every 1 carnivore in ' + yr + '.'); return; }
+      setMark(inp, 'bad'); if (!announce) return;
+      const H = TOTALS.H[yr], C = TOTALS.C[yr];
+      if (!isNaN(v) && v < 1) setFb(fb, 'bad', 'It looks like you divided carnivores by herbivores. Put herbivores on top: herbivores ÷ carnivores.');
+      else setFb(fb, 'bad', 'Not yet. Divide the ' + yr + ' herbivore total by the ' + yr + ' carnivore total, then round to one decimal place.');
+    };
+    inp.addEventListener('change', () => check(true));
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(true); });
+    if (inp.value) check(false);
+  });
+}
+
+/* =====================================================================
+   STATION 3: zebra / lion / grass simulation
+   ===================================================================== */
+/* Simple whole-number model:
+   K (carrying capacity from grass) = grass level × 200
+   births  = round(zebras × (1 − last year's zebras ÷ K))   (crowded last year → fewer births; can be negative = starvation)
+   eaten   = round(zebras × lions × 3 ÷ 100)                 (each lion takes about 3% of the herd)          */
+function simulate(lions, grass){
+  const K = grass * 200, out = [START_ZEBRAS];
+  let prev = START_ZEBRAS;
+  for (let yr = 1; yr <= SIM_YEARS; yr++){
+    const n = out[yr - 1];
+    const births = Math.round(n * (1 - prev / K));
+    const eaten = Math.min(n, Math.round(n * lions * 3 / 100));
+    prev = n;
+    out.push(Math.max(0, n + births - eaten));
+  }
+  return out;
+}
+function analyse(data){
+  const tail = data.slice(-5), mean = tail.reduce((a, b) => a + b, 0) / tail.length;
+  const level = mean >= 20 && tail.every(v => Math.abs(v - mean) <= Math.max(3, mean * 0.05));
+  const max = Math.max(...data), iMax = data.indexOf(max);
+  const after = Math.min(...data.slice(iMax));
+  const crash = max > 0 && after < max * 0.7 && iMax < data.length - 1;
+  const falling = data[data.length - 1] < START_ZEBRAS * 0.5 && !crash;
+  return {level, mean:Math.round(mean), crash, falling, max};
+}
+function renderSliders(){
+  $('lionSl').value = state.s3.lions; $('grassSl').value = state.s3.grass;
+  $('lionOut').textContent = state.s3.lions;
+  $('grassOut').textContent = GRASS_NAMES[state.s3.grass] + ' (' + state.s3.grass + ' of 5)';
+  $('lionSl').setAttribute('aria-valuetext', state.s3.lions + ' lions');
+  $('grassSl').setAttribute('aria-valuetext', GRASS_NAMES[state.s3.grass] + ', level ' + state.s3.grass + ' of 5');
+}
+function drawSim(){
+  const svg = $('simSvg'); const keep = $('simDesc'); svg.innerHTML = ''; svg.appendChild(keep);
+  const W = 720, H = 340, m = {l:64, r:20, t:18, b:46}, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const runs = [state.s3.prev, state.s3.last].filter(Boolean);
+  const top = Math.max(200, ...runs.map(r => Math.max(...r.data)));
+  const step = top > 1000 ? 250 : top > 500 ? 100 : 50;
+  const maxV = Math.ceil(top * 1.08 / step) * step;
+  const X = i => m.l + i / SIM_YEARS * pw, Y = v => m.t + ph - v / maxV * ph;
+  for (let v = 0; v <= maxV; v += step){
+    svgEl('line', {x1:m.l, x2:W - m.r, y1:Y(v), y2:Y(v), stroke: v ? '#e4e0d6' : '#333', 'stroke-width': v ? 1 : 1.5}, svg);
+    const t = svgEl('text', {x:m.l - 6, y:Y(v) + 4, 'text-anchor':'end', 'font-size':12, fill:'#525c70'}, svg); t.textContent = fmt(v);
+  }
+  svgEl('line', {x1:m.l, x2:m.l, y1:m.t, y2:m.t + ph, stroke:'#333', 'stroke-width':1.5}, svg);
+  for (let i = 0; i <= SIM_YEARS; i += 2){
+    const t = svgEl('text', {x:X(i), y:m.t + ph + 18, 'text-anchor':'middle', 'font-size':12, fill:'#525c70'}, svg); t.textContent = i;
+  }
+  const xl = svgEl('text', {x:m.l + pw / 2, y:H - 6, 'text-anchor':'middle', 'font-size':13}, svg); xl.textContent = 'Year';
+  const yl = svgEl('text', {transform:'translate(16,' + (m.t + ph / 2) + ') rotate(-90)', 'text-anchor':'middle', 'font-size':13}, svg); yl.textContent = 'Number of zebras';
+  if (!runs.length){
+    const t = svgEl('text', {x:m.l + pw / 2, y:m.t + ph / 2, 'text-anchor':'middle', 'font-size':16, fill:'#525c70'}, svg); t.textContent = 'Set the sliders and press Run.';
+    $('simNums').textContent = 'No runs yet.'; return;
+  }
+  runs.forEach((r, ri) => {
+    const isLast = r === state.s3.last;
+    const pts = r.data.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ');
+    svgEl('polyline', {points:pts, fill:'none', stroke: isLast ? '#1f5f8b' : '#9aa3b2', 'stroke-width': isLast ? 3 : 2, 'stroke-dasharray': isLast ? '' : '6 5'}, svg);
+    if (isLast) r.data.forEach((v, i) => svgEl('circle', {cx:X(i), cy:Y(v), r:3.5, fill:'#1f5f8b'}, svg));
+    const lv = r.data[r.data.length - 1];
+    const lab = svgEl('text', {x:W - m.r - 4, y:Math.max(m.t + 12, Y(lv) - 8 - (isLast ? 0 : 14)), 'text-anchor':'end', 'font-size':12, 'font-weight': isLast ? 700 : 400, fill: isLast ? '#1f5f8b' : '#525c70', stroke:'#fff', 'stroke-width':4, 'paint-order':'stroke'}, svg);
+    lab.textContent = (isLast ? 'This run' : 'Last run (dashed)') + ': ' + r.lions + ' lions, ' + grassText(r.grass);
+  });
+  if (state.s3.ccOk && state.s3.last){
+    const a = analyse(state.s3.last.data);
+    if (a.level){
+      svgEl('line', {x1:m.l, x2:W - m.r, y1:Y(a.mean), y2:Y(a.mean), stroke:'#16693a', 'stroke-width':2, 'stroke-dasharray':'10 5'}, svg);
+      const t = svgEl('text', {x:m.l + 6, y:Y(a.mean) - 6, 'font-size':12, 'font-weight':700, fill:'#16693a'}, svg); t.textContent = 'carrying capacity ≈ ' + fmt(a.mean);
+    }
+  }
+  const L = state.s3.last;
+  $('simDesc').textContent = 'Zebra population over 20 years with ' + L.lions + ' lions and ' + grassText(L.grass) + ': ' + L.data.join(', ') + '.';
+  $('simNums').textContent = 'This run, year 0 to 20: ' + L.data.map(fmt).join(', ') + '.';
+}
+function runSim(){
+  const r = {lions:state.s3.lions, grass:state.s3.grass, data:simulate(state.s3.lions, state.s3.grass)};
+  state.s3.prev = state.s3.last; state.s3.last = r; state.s3.runs++;
+  save(); drawSim();
+  const a = analyse(r.data), fb = $('runFb');
+  if (a.crash && !a.level) setFb(fb, 'info', 'Boom and bust! The zebras grew past what the grass could feed (overshoot), ate the grass down, and then many starved (crash).');
+  else if (a.level) setFb(fb, 'ok', 'The line levels off. Births and deaths balance, so the population stays near one number. Read that number for Question 1.');
+  else if (a.falling) setFb(fb, 'info', 'The zebras are dying out. There are too many lions for this much grass.');
+  else setFb(fb, 'info', 'The population is still changing at year 20. Try changing the lions or grass.');
+  if (state.s3.cc) checkCC(false);
+  updateProgress();
+}
+function checkCC(announce){
+  const inp = $('ccIn'), fb = $('ccFb'), v = num(inp.value);
+  state.s3.cc = inp.value; state.s3.ccOk = false;
+  if (inp.value.trim() === ''){ setMark(inp, null); setFb(fb, '', ''); save(); drawSim(); updateProgress(); return; }
+  const L = state.s3.last;
+  if (!L){ if (announce) setFb(fb, 'info', 'Run the simulation first.'); save(); return; }
+  const a = analyse(L.data);
+  if (!a.level){ setMark(inp, null); if (announce) setFb(fb, 'info', 'Your latest run does not level off yet. Try more lions (or less grass) until the line flattens out, then read the number where it flattens.'); save(); drawSim(); updateProgress(); return; }
+  if (!isNaN(v) && Math.abs(v - a.mean) <= Math.max(15, a.mean * 0.1)){
+    state.s3.ccOk = true; setMark(inp, 'ok');
+    setFb(fb, 'ok', '✓ Yes! With ' + L.lions + ' lions and ' + grassText(L.grass) + ', the zebras level off at about ' + fmt(a.mean) + '. That is the carrying capacity: food (grass) and predators (lions) are limiting factors that hold the population there.');
+  } else {
+    setMark(inp, 'bad');
+    if (announce) setFb(fb, 'bad', isNaN(v) ? 'Type a whole number.' : (v > a.mean ? 'Too high. ' : 'Too low. ') + 'Find where the line goes flat on the right side of the graph, then read across to the y-axis.');
+  }
+  save(); drawSim(); updateProgress();
+}
+function wireSim(){
+  $('lionSl').addEventListener('input', () => { state.s3.lions = Number($('lionSl').value); renderSliders(); save(); });
+  $('grassSl').addEventListener('input', () => { state.s3.grass = Number($('grassSl').value); renderSliders(); save(); });
+  $('runBtn').addEventListener('click', runSim);
+  $('ccIn').value = state.s3.cc || '';
+  $('ccBtn').addEventListener('click', () => checkCC(true));
+  $('ccIn').addEventListener('keydown', e => { if (e.key === 'Enter') checkCC(true); });
+  renderSliders(); drawSim();
+  if (state.s3.cc) checkCC(false);
+  if (ADV){
+    $('advS3').hidden = false;
+    $('whyIn').value = state.s3.why || '';
+    $('whyIn').addEventListener('input', () => { state.s3.why = $('whyIn').value; save(); });
+    $('whyBtn').addEventListener('click', checkWhy);
+  }
+}
+function checkWhy(){
+  const t = $('whyIn').value.toLowerCase(), fb = $('whyFb');
+  const ideas = [
+    {name:'herbivores grow too many', re:/(grow|increase|more|boom|too many|overpopulat|explod)/},
+    {name:'food (grass) gets used up', re:/(grass|food|plant|overgraz|eat.*(all|too)|run out|ran out)/},
+    {name:'they pass the carrying capacity', re:/(carrying capacity|overshoot|over shoot|exceed|go over|past)/},
+    {name:'then they starve or crash', re:/(starv|die|crash|decreas|drop|fall)/}
+  ];
+  const have = ideas.filter(i => i.re.test(t)), miss = ideas.filter(i => !i.re.test(t));
+  if (t.trim().length < 20){ setFb(fb, 'info', 'Write at least one full sentence first.'); return; }
+  if (!miss.length) setFb(fb, 'ok', '✓ Strong explanation: you connected all four ideas (more herbivores → grass used up → over carrying capacity → crash).');
+  else setFb(fb, 'info', 'Good start. You included: ' + (have.map(i => i.name).join('; ') || 'none of the key ideas yet') + '. Also explain: ' + miss.map(i => i.name).join('; ') + '.');
+}
+
+/* =====================================================================
+   FINISH
+   ===================================================================== */
+function buildResults(){
+  const L = [], s1 = state.s1, s2 = state.s2, s3 = state.s3;
+  const yn = b => b ? 'correct' : 'not finished';
+  L.push('Lesson 17: Population Maps (Tsavo, Kenya)');
+  L.push('Date: ' + new Date().toLocaleDateString('en-US'));
+  L.push('');
+  L.push('STATION 1: Read the map');
+  const lr = loopResult();
+  L.push('Loop around the densest herds: ' + (lr.empty ? 'not drawn' : (lr.ok ? 'correct, around the ' + lr.hit.name : 'not correct yet') + ' (covers about ' + Math.max(1, Math.round(lr.a)) + '% of the map)'));
+  L.push('Compared with river corridors: ' + (s1.riversSeen ? 'yes' : 'no'));
+  const bi = CARDS.filter(c => s1.sort[c.id] === 'biotic').map(c => c.name), ab = CARDS.filter(c => s1.sort[c.id] === 'abiotic').map(c => c.name);
+  L.push('Biotic: ' + (bi.join(', ') || '(none yet)'));
+  L.push('Abiotic: ' + (ab.join(', ') || '(none yet)'));
+  const m1 = MC1.opts[Number(s1.mc)];
+  L.push('Why herds cluster by rivers: ' + (m1 ? m1.t + ' (' + (m1.ok ? 'correct' : 'not correct') + ')' : '(not answered)'));
+  L.push('');
+  L.push('STATION 2: Predators and prey');
+  L.push('Niche tags: ' + SPECIES.map(s => s.name + ' ' + (s2.tags[s.id] || '?')).join(', ') + ' (' + yn(tagsDone()) + ')');
+  ['H','O','C'].forEach(g => L.push(GROUP_WORD[g][0].toUpperCase() + GROUP_WORD[g].slice(1) + ': 2010 = ' + (s2.totals[g + '-2010'] || '?') + ', 2016 = ' + (s2.totals[g + '-2016'] || '?')));
+  L.push('Totals: ' + yn(totalsDone()));
+  if (ADV){
+    L.push('Challenge ratio herbivores to carnivores: 2010 = ' + (s2.r2010 || '?') + ' to 1, 2016 = ' + (s2.r2016 || '?') + ' to 1');
+  }
+  L.push('');
+  L.push('STATION 3: Carrying capacity');
+  L.push('Simulation runs: ' + (s3.runs || 0));
+  if (s3.last){ const a = analyse(s3.last.data);
+    L.push('Last run: ' + s3.last.lions + ' lions, ' + grassText(s3.last.grass) + '. Zebras year 0 to 20: ' + s3.last.data.join(', '));
+    L.push('Pattern: ' + (a.level ? 'leveled off' : a.crash ? 'overshoot and crash' : a.falling ? 'died out' : 'still changing')); }
+  L.push('Carrying capacity I read from the graph: ' + (s3.cc || '?') + ' zebras (' + (s3.ccOk ? 'correct' : 'not checked correct') + ')');
+  const m2 = MC2.opts[Number(s3.mc)];
+  L.push('Prediction for 2016 herbivores: ' + (m2 ? m2.t + ' (' + (m2.ok ? 'correct' : 'not correct') + ')' : '(not answered)'));
+  if (ADV) L.push('Challenge: why a drop in predators can hurt herbivores: ' + (s3.why.trim() || '(not answered)'));
+  L.push('');
+  L.push('Stations complete: ' + ['s1','s2','s3'].filter(s => DONE[s]()).length + ' of 3');
+  return L.join('\n');
+}
+function renderFinish(){
+  const ul = $('summary'); ul.innerHTML = '';
+  [['s1','Station 1: circled the densest herds, sorted map features, explained the river pattern'],
+   ['s2','Station 2: tagged 10 species and totaled herbivores, omnivores and carnivores'],
+   ['s3','Station 3: found carrying capacity and predicted what happens to the herbivores']].forEach(([id, text]) => {
+    const li = document.createElement('li'), done = DONE[id]();
+    li.innerHTML = '<span></span> <span></span>';
+    li.children[0].textContent = done ? '✓' : '○'; li.children[0].className = done ? 'st-ok' : 'muted';
+    li.children[1].textContent = text + (done ? ' (complete)' : ' (not finished)');
+    if (!done){ const b = document.createElement('button'); b.type = 'button'; b.className = 'btn secondary small'; b.style.marginLeft = '6px'; b.dataset.go = id; b.textContent = 'Go back'; li.appendChild(b); }
+    ul.appendChild(li);
+  });
+  const all = ['s1','s2','s3'].every(s => DONE[s]());
+  const ex = $('exitBox'); ex.innerHTML = '';
+  const p = document.createElement('p'); p.style.margin = '0';
+  p.innerHTML = all ? '<b>Great work: all three stations are complete!</b> ' : '<b>Almost there.</b> Finish the stations above if you can. ';
+  p.appendChild(document.createTextNode('Next: paste your results into your Google Doc, then take the Exit Check.'));
+  ex.appendChild(p);
+  if (EXIT_CHECK_URL){ const a = document.createElement('a'); a.href = EXIT_CHECK_URL; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open the Exit Check (opens in a new tab)'; a.style.fontWeight = '700'; ex.appendChild(a); }
+  $('resultsText').value = buildResults();
+}
+$('copyBtn').addEventListener('click', async () => {
+  const txt = buildResults(); $('resultsText').value = txt;
+  const fb = $('copyFb');
+  try { await navigator.clipboard.writeText(txt); setFb(fb, 'ok', '✓ Copied! Now paste it into your Google Doc with Ctrl+V.'); return; } catch(e){}
+  try {
+    const ta = $('resultsText'); ta.focus(); ta.select();
+    if (document.execCommand('copy')){ setFb(fb, 'ok', '✓ Copied! Now paste it into your Google Doc with Ctrl+V.'); return; }
+  } catch(e){}
+  setFb(fb, 'info', 'Your browser blocked copying. The text below is selected: press Ctrl+C to copy it.');
+  $('resultsText').select();
+});
+
+/* ---------- Init ---------- */
+if (ADV) $('advBadge').hidden = false;
+buildTabs();
+initMap(); wireMap();
+renderSort(); wireSort();
+buildMC('mc1', 'mc1fb', MC1, () => state.s1.mc, v => { state.s1.mc = v; });
+renderTags(); wireTotals(); renderTotals(); wireRatios();
+buildMC('mc2', 'mc2fb', MC2, () => state.s3.mc, v => { state.s3.mc = v; });
+wireSim();
+show(state.screen, false);
+window.addEventListener('pagehide', () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} });
+})();
+</script>
+</body>
+</html>
