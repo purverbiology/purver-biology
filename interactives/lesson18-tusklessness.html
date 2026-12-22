@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 18: Tusklessness</title>
+<style>
+:root{
+  --ink:#1d2433; --muted:#525c70; --bg:#f6f4ef; --card:#ffffff; --line:#d6d0c2;
+  --accent:#1f5f8b; --accent-bg:#e6f0f7; --ok:#16693a; --ok-bg:#e3f3e8;
+  --bad:#a8231b; --bad-bg:#fcebea; --focus:#ffbf47;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Segoe UI",Roboto,Arial,Helvetica,sans-serif;font-size:17px;line-height:1.45;color:var(--ink);background:var(--bg);overflow-x:hidden}
+h1,h2,h3{line-height:1.2;margin:.2em 0 .5em}
+h1{font-size:1.6rem} h2{font-size:1.4rem} h3{font-size:1.1rem}
+p{margin:.4em 0 .8em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Header and progress */
+header{background:#22313f;color:#fff;padding:8px 18px}
+.head-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:1260px;margin:0 auto}
+.head-row .brand{font-weight:700;font-size:1.05rem;margin-right:auto}
+.badge{background:#ffd76a;color:#3a2a00;border-radius:999px;padding:2px 10px;font-size:.85rem;font-weight:700}
+.btn-ghost{background:transparent;border:2px solid #ffffffaa;color:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+.btn-ghost:hover{background:#ffffff22}
+nav.tabs{max-width:1260px;margin:8px auto 0;display:flex;gap:6px;flex-wrap:wrap}
+nav.tabs button{background:#33475a;color:#fff;border:2px solid transparent;border-radius:8px 8px 0 0;padding:5px 12px;cursor:pointer;font-size:.95rem}
+nav.tabs button[aria-current="step"]{background:var(--bg);color:var(--ink);font-weight:700}
+nav.tabs .tick{font-weight:700}
+.progress-wrap{max-width:1260px;margin:10px auto 0;display:flex;align-items:center;gap:12px;font-size:.92rem}
+.progress{flex:1;height:14px;background:#ffffff33;border-radius:999px;overflow:hidden;max-width:420px}
+.progress > div{height:100%;background:#7fd19b;width:0;transition:width .3s}
+
+main{max-width:1260px;margin:0 auto;padding:14px 18px 40px}
+section.screen{display:none}
+section.screen.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:14px}
+.muted{color:var(--muted)}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer;font-weight:600}
+.btn:hover{filter:brightness(1.1)}
+.btn.secondary{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.nav-row{display:flex;justify-content:space-between;gap:12px;margin-top:8px}
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:900px){.two-col{grid-template-columns:1fr}}
+
+/* Feedback */
+.fb{font-size:.95rem;border-radius:8px;padding:6px 10px;margin-top:6px}
+.fb:empty{display:none}
+.fb.ok{background:var(--ok-bg);color:var(--ok);border-left:5px solid var(--ok)}
+.fb.bad{background:var(--bad-bg);color:var(--bad);border-left:5px solid var(--bad)}
+.fb.info{background:var(--accent-bg);color:#123a55;border-left:5px solid var(--accent)}
+input.ok,select.ok{border-color:var(--ok)!important;background:var(--ok-bg)}
+input.bad,select.bad{border-color:var(--bad)!important;background:var(--bad-bg)}
+input[type=text],input:not([type]),textarea,select{border:2px solid #9aa3b2;border-radius:6px;padding:5px 8px;background:#fff}
+
+/* Start */
+.driving{font-size:1.25rem;font-weight:600;background:var(--accent-bg);border-left:6px solid var(--accent);padding:12px 16px;border-radius:8px}
+.targets li{margin:.3em 0}
+.station-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+@media (max-width:900px){.station-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.station-list button{text-align:left;background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.station-list button:hover{border-color:var(--accent)}
+.station-list .st-status{display:block;font-size:.88rem;margin-top:4px}
+
+/* Station 1 */
+.video-box{position:relative;width:100%;aspect-ratio:16/9;background:#111;border-radius:10px;overflow:hidden}
+.video-box iframe,.video-box video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-missing{color:#fff;display:flex;align-items:center;justify-content:center;height:100%;padding:20px;text-align:center}
+.q-block{margin-bottom:10px}
+.q-block label{font-weight:600;display:block}
+.q-block textarea{width:100%;min-height:58px;resize:vertical}
+.starters{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.starters span{background:#f1ede3;border-radius:999px;padding:2px 10px;font-size:.9rem}
+.two-col{align-items:start}
+main :focus-visible{outline-color:#b35c00}
+.skip:focus{position:fixed;left:10px;top:10px;width:auto;height:auto;clip:auto;overflow:visible;background:#fff;color:var(--ink);padding:8px 14px;border-radius:8px;z-index:50}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.confirm[hidden]{display:none}
+.st-ok{color:var(--ok);font-weight:600}
+.btn.small{padding:5px 12px;font-size:.92rem}
+.stopnote{background:#fff4d6;border:2px solid #8a5a00;border-radius:10px;padding:8px 12px;margin:0 0 10px}
+textarea.long{width:100%;min-height:120px;resize:vertical}
+
+/* Station 2 */
+.s2-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1000px){.s2-layout{grid-template-columns:1fr}}
+.tbl-wrap{overflow-x:auto;padding:4px}
+table.data{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+table.data th,table.data td{border:1px solid var(--line);padding:0;text-align:center}
+table.data td{padding:4px 8px;font-size:1.05rem;cursor:pointer}
+table.data thead td{cursor:default;text-align:left;font-weight:700;background:#efeadf}
+table.data th button{width:100%;min-height:40px;border:0;background:transparent;font-weight:700;cursor:pointer;padding:5px 8px;text-align:left;line-height:1.25}
+table.data thead th button{text-align:center;color:#123a55;text-decoration:underline;text-underline-offset:3px}
+table.data th button:hover{background:var(--accent-bg)}
+table.data tbody th{font-weight:600}
+table.data tbody th button{font-weight:600}
+table.data .grp th{background:#efeadf;text-align:left;padding:4px 8px;font-size:.95rem}
+table.data tr.tot td,table.data tr.tot th{font-weight:800;background:#f7f4ec}
+table.data tr.tot th{padding:6px 8px;text-align:left}
+table.data .sel{background:var(--accent-bg)!important;box-shadow:inset 0 0 0 1px var(--accent)}
+table.data tr.hint > *{background:#fff4d6!important;border-top:3px dashed #8a5a00;border-bottom:3px dashed #8a5a00}
+.look{display:none;font-weight:800;color:#6b4500;margin-right:4px}
+tr.hint .look{display:inline}
+.chart svg{width:100%;height:auto;display:block}
+.qcard{border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:8px;background:#fff}
+.qcard.done{border:2px solid var(--ok)}
+.qnum{font-weight:800;color:var(--accent)}
+.qrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.qrow input{width:110px;min-height:40px}
+.choice{min-height:40px;border:2px solid #7b8597;background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;font-weight:600}
+.choice:hover{border-color:var(--accent)}
+.choice[aria-pressed="true"]{background:#123a55;color:#fff;border-color:#123a55}
+
+/* Station 3 */
+.slider-row{display:flex;gap:14px;align-items:center;margin:4px 0 10px}
+.slider-row input[type=range]{flex:1;min-width:0;height:40px;accent-color:var(--accent)}
+.slider-row .pct{display:flex;align-items:center;gap:4px;font-weight:700}
+.slider-row .pct input{width:76px;min-height:42px;text-align:right;font-weight:700;font-size:1.15rem;border:2px solid #9aa3b2;border-radius:6px;padding:4px 6px}
+.saved{border:3px solid var(--ok);background:var(--ok-bg);border-radius:10px;padding:8px 14px;margin-top:10px}
+.saved p{margin:.2em 0;overflow-wrap:anywhere}
+.summary li{margin:.4em 0}
+#resultsText{width:100%;height:260px;font-family:Consolas,monospace;font-size:.85rem}
+</style>
+</head>
+<body>
+<script>
+/* ===================== TEACHER SETTINGS ===================== */
+/* The video for Station 1 (YouTube, Google Drive, or an .mp4 link). Change it only here. */
+const VIDEO_URL = "https://www.youtube.com/watch?v=IxJDUrDH9v4";
+/* Optional: stop the YouTube video automatically after this many seconds (0 = play to the end). */
+const VIDEO_STOP_SECONDS = 0;
+/* Backup link shown under the video, for when YouTube is blocked. */
+const VIDEO_PAGE_URL = "https://www.biointeractive.org/classroom-resources/selection-tuskless-elephants";
+/* Text alternative for the opening of the video. */
+const VIDEO_DESCRIPTION = "Scientists, including elephant researcher Joyce Poole, watch elephant families in Gorongosa National Park in Mozambique, Africa. They notice something unusual: many of the adult female elephants have no tusks. The scientists ask why so many females lack tusks.";
+/* Optional: a link to the Exit Check (leave "" to show only a reminder). */
+const EXIT_CHECK_URL = "";
+/* Challenge questions: add ?advanced=1 to the end of this page's address.
+   Lesson 19 can read the Station 3 prediction with:
+   JSON.parse(localStorage.getItem('africa-tusk-prediction'))  ->  { percent, reason, savedAt, lesson } */
+/* ============================================================= */
+</script>
+
+<a class="sr-only skip" href="#main">Skip to the lesson</a>
+<header>
+  <div class="head-row">
+    <span class="brand">Lesson 18 · Tusklessness</span>
+    <span class="badge" id="advBadge" hidden>Challenge mode on</span>
+    <button class="btn-ghost" id="startOver" type="button">Start over</button>
+    <span class="confirm" id="confirmBox" role="group" aria-label="Confirm start over" hidden>
+      <span>Erase all answers and your saved prediction?</span>
+      <button class="btn-ghost" id="confirmYes" type="button">Yes, erase</button>
+      <button class="btn-ghost" id="confirmNo" type="button">Cancel</button>
+    </span>
+  </div>
+  <nav class="tabs" aria-label="Lesson screens" id="tabs"></nav>
+  <div class="progress-wrap">
+    <div class="progress" role="progressbar" aria-label="Stations complete" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="progBar"><div id="progFill"></div></div>
+    <span id="progText">0 of 3 stations complete</span>
+  </div>
+</header>
+
+<main id="main">
+<section class="screen" id="screen-start" aria-labelledby="h-start">
+  <div class="card">
+    <h1 id="h-start" tabindex="-1">Elephants Without Tusks</h1>
+    <p class="driving">In some parts of Africa, more and more female elephants have no tusks. Is that a problem or a solution?</p>
+    <h2>Learning targets</h2>
+    <ul class="targets">
+      <li>I can read a data table to find out which elephants poachers kill.</li>
+      <li>I can read a bar graph and use it to make a prediction.</li>
+      <li>I can explain how poaching could change how common a trait is in a population.</li>
+    </ul>
+    <h2>Your three stations</h2>
+    <div class="station-list" id="stationList"></div>
+    <p class="muted" id="saveNote">Your work saves in this browser as you go. Come back to this page on the same computer and it will still be here.</p>
+    <div class="nav-row"><span></span><button class="btn" type="button" data-go="s1">Begin Station 1 →</button></div>
+  </div>
+</section>
+
+<section class="screen" id="screen-s1" aria-labelledby="h-s1">
+  <div class="two-col">
+    <div class="card">
+      <h2 id="h-s1" tabindex="-1">Station 1 · Phenomenon</h2>
+      <p class="stopnote"><b>✋ Watch only the opening.</b> Pause the video when the scientists ask <b>why so many females have no tusks</b>. The rest gives away the ending!</p>
+      <div class="video-box" id="videoBox"></div>
+      <p class="muted" style="margin:.5em 0">Video won't play? <a id="videoLink" target="_blank" rel="noopener">Watch it on the HHMI BioInteractive site (opens in a new tab)</a>.</p>
+      <details><summary>Read a text description of the opening</summary><p id="videoDesc"></p></details>
+    </div>
+    <div class="card">
+      <h3><label for="notice">What did you notice?</label></h3>
+      <p id="noticeHelp">Write one or two things you saw or heard about the elephants before you paused.</p>
+      <div class="starters" aria-label="Sentence starters"><span>I noticed that…</span><span>I was surprised that…</span><span>I wonder why…</span></div>
+      <textarea class="long" id="notice" rows="5" aria-describedby="noticeHelp"></textarea>
+      <div class="fb" id="noticeFb" role="status"></div>
+      <p class="muted" style="margin-top:12px"><b>Tusks</b> are long front teeth made of <b>ivory</b>. Elephants use them to dig, strip bark and defend themselves. <b>Poaching</b> means killing wild animals illegally.</p>
+    </div>
+  </div>
+  <div class="nav-row"><button class="btn secondary" type="button" data-go="start">← Start</button><button class="btn" type="button" data-go="s2">Station 2 →</button></div>
+</section>
+
+<section class="screen" id="screen-s2" aria-labelledby="h-s2">
+  <div class="s2-layout">
+    <div class="card">
+      <h2 id="h-s2" tabindex="-1">Station 2 · Poaching data</h2>
+      <p>Each number is how many elephants were killed. <b>Click a site name</b> to see its bar, or <b>click a row</b> to see what it means.</p>
+      <div class="tbl-wrap"><table class="data" id="tbl"></table></div>
+      <h3 id="chartTitle" style="margin-top:12px" aria-live="polite"></h3>
+      <div class="chart" id="chart"></div>
+      <p id="chartNote" style="margin:.4em 0 0" aria-live="polite"></p>
+    </div>
+    <div class="card">
+      <h3>Five quick questions</h3>
+      <div id="qs"></div>
+      <div class="fb" id="s2fb" role="status"></div>
+      <div id="adv1" hidden></div>
+    </div>
+  </div>
+  <div class="nav-row"><button class="btn secondary" type="button" data-go="s1">← Station 1</button><button class="btn" type="button" data-go="s3">Station 3 →</button></div>
+</section>
+
+<section class="screen" id="screen-s3" aria-labelledby="h-s3">
+  <div class="two-col">
+    <div class="card">
+      <h2 id="h-s3" tabindex="-1">Station 3 · Survivors</h2>
+      <p>During Mozambique's civil war (1977 to 1992), about 90% of the elephants in Gorongosa were killed, many for their ivory. This graph compares how many <b>females</b> have no tusks.</p>
+      <div class="chart" id="barChart"></div>
+    </div>
+    <div class="card">
+      <h3 id="predH">Make your prediction</h3>
+      <p>Now think about females aged <b>10 to 20</b>. They were born <b>after</b> the war, and many are the daughters of survivors. <b>What percentage of them do you predict have no tusks?</b></p>
+      <div class="slider-row">
+        <input type="range" id="slider" min="0" max="100" step="1" value="0" aria-label="Predicted percentage of tuskless females aged 10 to 20">
+        <span class="pct"><input type="number" id="pctBox" min="0" max="100" step="1" inputmode="numeric" aria-label="Type your predicted percentage" placeholder="?"><span>%</span></span>
+      </div>
+      <label for="reason"><b>What is your reason?</b> Use the graph and the poaching data.</label>
+      <div class="starters" aria-label="Sentence starters"><span>I predict this because…</span><span>The graph shows…</span><span>The survivors…</span></div>
+      <textarea class="long" id="reason" rows="4" style="min-height:90px"></textarea>
+      <div style="margin-top:8px"><button class="btn" id="savePred" type="button">Save my prediction</button></div>
+      <div class="fb" id="predFb" role="status"></div>
+      <div class="saved" id="savedBox" hidden></div>
+      <div id="adv2" hidden></div>
+    </div>
+  </div>
+  <div class="nav-row"><button class="btn secondary" type="button" data-go="s2">← Station 2</button><button class="btn" type="button" data-go="finish">Finish →</button></div>
+</section>
+
+<section class="screen" id="screen-finish" aria-labelledby="h-fin">
+  <div class="two-col">
+    <div class="card">
+      <h2 id="h-fin" tabindex="-1">Finish</h2>
+      <ul class="summary" id="summary"></ul>
+      <div class="saved" id="finPred" hidden></div>
+      <div class="fb info" id="exitBox" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h3>Copy my results</h3>
+      <p>Click the button, then paste (Ctrl+V) into your Google Doc.</p>
+      <button class="btn" type="button" id="copyBtn">Copy my results</button>
+      <div class="fb" id="copyFb" role="status"></div>
+      <label for="resultsText" class="sr-only">Your results as text</label>
+      <textarea id="resultsText" readonly style="margin-top:8px"></textarea>
+    </div>
+  </div>
+  <div class="nav-row"><button class="btn secondary" type="button" data-go="s3">← Station 3</button><span></span></div>
+</section>
+</main>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Data (Table 1 and bar graph) ---------- */
+const SITES = ['Lower Zambezi','North Luangwa','South Luangwa'];
+const ROWS = [
+  {name:'Meat and ivory poached', tusks:true, ivory:true, v:[5,27,50], means:'These elephants had tusks. Poachers took both the meat and the ivory.'},
+  {name:'Meat and ivory intact', tusks:true, ivory:false, v:[3,8,25], means:'These elephants had tusks. They were killed, but nothing was taken. "Intact" means still there.'},
+  {name:'Meat intact but ivory poached', tusks:true, ivory:true, v:[6,75,23], means:'These elephants had tusks. Poachers took only the ivory and left the meat.'},
+  {name:'Meat poached but ivory intact', tusks:true, ivory:false, v:[5,15,35], means:'These elephants had tusks. Poachers took the meat and left the ivory.'},
+  {name:'Meat poached but ivory absent', tusks:false, ivory:false, v:[0,4,3], means:'These elephants had no tusks, so there was no ivory to take. Poachers took the meat.'},
+  {name:'Meat intact, ivory naturally absent', tusks:false, ivory:false, v:[0,0,3], means:'These elephants had no tusks, so there was no ivory to take. The meat was left.'}
+];
+const GRAPH = [{name:'All ages', sub:'', v:6},{name:'Civil war survivors', sub:'(20+ years)', v:50}];
+const sum = a => a.reduce((x,y) => x + y, 0);
+const siteSum = (i, f) => sum(ROWS.filter(f || (() => true)).map(r => r.v[i]));
+const allSum = f => sum(SITES.map((_, i) => siteSum(i, f)));
+const SL = 2;
+const TUSK = SITES.map((_, i) => siteSum(i, r => r.tusks)), BARE = SITES.map((_, i) => siteSum(i, r => !r.tusks));
+const TOTAL = SITES.map((_, i) => siteSum(i)), IVORY = allSum(r => r.ivory);
+const KILLS = sum(TOTAL), BARE_ALL = sum(BARE);
+const MOST = TOTAL.indexOf(Math.max(...TOTAL));
+
+/* ---------- Setup ---------- */
+const ADV = new URLSearchParams(location.search).get('advanced') === '1';
+const KEY = 'lesson18-tusklessness-v1', PRED_KEY = 'africa-tusk-prediction';
+const SCREENS = ['start','s1','s2','s3','finish'];
+const TAB_NAMES = {start:'Start', s1:'1 Phenomenon', s2:'2 Poaching data', s3:'3 Survivors', finish:'Finish'};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function num(s){ const c = String(s == null ? '' : s).replace(/[,\s%]/g,''); return /^-?(\d+\.?\d*|\.\d+)$/.test(c) ? Number(c) : NaN; }
+function setFb(el, cls, text){ el.className = 'fb' + (cls ? ' ' + cls : ''); el.textContent = text || ''; }
+
+function fresh(){ return {screen:'start', notice:'', pick:{type:'site', i:0}, ans:{}, pct:null, reason:'', saved:null, c2:''}; }
+function validPred(p){ return p && typeof p === 'object' && Number.isInteger(p.percent) && p.percent >= 0 && p.percent <= 100 && typeof p.reason === 'string'; }
+function load(){
+  const s = fresh();
+  try {
+    const o = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (o && typeof o === 'object'){
+      if (SCREENS.includes(o.screen)) s.screen = o.screen;
+      ['notice','reason','c2'].forEach(k => { if (typeof o[k] === 'string') s[k] = o[k]; });
+      if (o.pick && ((o.pick.type === 'site' && SITES[o.pick.i]) || (o.pick.type === 'row' && ROWS[o.pick.i]))) s.pick = {type:o.pick.type, i:o.pick.i};
+      if (o.ans && typeof o.ans === 'object') Object.keys(o.ans).forEach(k => { if (typeof o.ans[k] === 'string') s.ans[k] = o.ans[k]; });
+      if (Number.isInteger(o.pct) && o.pct >= 0 && o.pct <= 100) s.pct = o.pct;
+    }
+    const p = JSON.parse(localStorage.getItem(PRED_KEY) || 'null');
+    if (validPred(p)){ s.saved = p; if (s.pct === null) s.pct = p.percent; if (!s.reason) s.reason = p.reason; }
+  } catch(e){ /* storage blocked or damaged: start fresh */ }
+  return s;
+}
+let state = load(), timer = null;
+function writeNow(){ clearTimeout(timer); try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch(e){ return false; } }
+function save(){ clearTimeout(timer); timer = setTimeout(writeNow, 150); }
+
+/* ---------- Navigation + progress ---------- */
+const DONE = {
+  s1: () => state.notice.trim().length >= 15,
+  s2: () => QS.every(q => q.ok(state.ans[q.id])),
+  s3: () => !!state.saved
+};
+const STN = ['s1','s2','s3'];
+const INFO = {s1:['Station 1 · Phenomenon','Watch the opening of the video and write what you notice'],
+  s2:['Station 2 · Poaching data','Explore the table and answer five questions'],
+  s3:['Station 3 · Survivors','Read the graph and make a prediction']};
+SCREENS.forEach(s => { const b = document.createElement('button'); b.type = 'button'; b.dataset.go = s; b.id = 'tab-' + s; $('tabs').appendChild(b); });
+function updateProgress(){
+  const n = STN.filter(s => DONE[s]()).length;
+  $('progFill').style.width = (n / 3 * 100) + '%';
+  $('progBar').setAttribute('aria-valuenow', n);
+  $('progText').textContent = n + ' of 3 stations complete';
+  SCREENS.forEach(s => {
+    const b = $('tab-' + s);
+    b.innerHTML = TAB_NAMES[s] + (DONE[s] && DONE[s]() ? ' <span class="tick" aria-hidden="true">✓</span><span class="sr-only"> (complete)</span>' : '');
+    if (s === state.screen) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');
+  });
+  $('stationList').innerHTML = STN.map(id => { const d = DONE[id]();
+    return '<button type="button" data-go="' + id + '"><b>' + INFO[id][0] + '</b><span class="muted" style="display:block;font-size:.9rem">' + INFO[id][1] + '</span><span class="st-status ' + (d ? 'st-ok' : 'muted') + '">' + (d ? '✓ Complete' : '○ Not finished yet') + '</span></button>'; }).join('');
+}
+function show(screen, focus){
+  state.screen = screen; save();
+  SCREENS.forEach(s => $('screen-' + s).classList.toggle('active', s === screen));
+  if (screen === 'finish') renderFinish();
+  updateProgress();
+  if (focus){ window.scrollTo(0,0); $('screen-' + screen).querySelector('[tabindex="-1"]').focus({preventScroll:true}); }
+}
+document.addEventListener('click', e => { const t = e.target.closest('[data-go]'); if (t) show(t.dataset.go, true); });
+
+function askReset(on){ $('confirmBox').hidden = !on; $('startOver').hidden = on; (on ? $('confirmNo') : $('startOver')).focus(); }
+$('startOver').addEventListener('click', () => askReset(true));
+$('confirmNo').addEventListener('click', () => askReset(false));
+$('confirmBox').addEventListener('keydown', e => { if (e.key === 'Escape') askReset(false); });
+$('confirmYes').addEventListener('click', () => {
+  try { localStorage.removeItem(KEY); localStorage.removeItem(PRED_KEY); } catch(e){}
+  state = fresh(); $('confirmBox').hidden = true; $('startOver').hidden = false; clearHints();
+  renderAll(); show('start', true);
+});
+
+/* ---------- Station 1 ---------- */
+function videoEmbed(u){
+  let m = u.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/);
+  if (m) return 'https://www.youtube-nocookie.com/embed/' + m[1] + '?rel=0&playsinline=1&cc_load_policy=1' + (VIDEO_STOP_SECONDS > 0 ? '&end=' + VIDEO_STOP_SECONDS : '');
+  m = u.match(/drive\.google\.com\/file\/d\/([\w-]+)/);
+  return m ? 'https://drive.google.com/file/d/' + m[1] + '/preview' : u;
+}
+function initVideo(){
+  const src = videoEmbed(VIDEO_URL.trim()), file = /\.(mp4|webm|ogg|mov)(\?|#|$)/i.test(src);
+  const v = document.createElement(file ? 'video' : 'iframe');
+  if (file){ v.controls = true; v.playsInline = true; v.setAttribute('aria-label','Selection for Tuskless Elephants video'); }
+  else { v.title = 'Video: Selection for Tuskless Elephants, from HHMI BioInteractive'; v.allow = 'encrypted-media; picture-in-picture; fullscreen'; v.allowFullscreen = true; v.referrerPolicy = 'strict-origin-when-cross-origin'; }
+  v.src = src; $('videoBox').appendChild(v);
+  $('videoLink').href = VIDEO_PAGE_URL; $('videoDesc').textContent = VIDEO_DESCRIPTION;
+}
+function checkNotice(full){
+  const n = state.notice.trim().length;
+  if (DONE.s1()) setFb($('noticeFb'), 'ok', '✓ Saved. Station 1 complete.');
+  else setFb($('noticeFb'), n && full ? 'info' : '', n && full ? 'Add a little more detail. What did you see or hear?' : '');
+}
+$('notice').addEventListener('input', () => { state.notice = $('notice').value; save(); checkNotice(false); updateProgress(); });
+$('notice').addEventListener('blur', () => checkNotice(true));
+
+/* ---------- Station 2: table ---------- */
+function buildTable(){
+  let h = '<caption class="sr-only">Table 1. Elephants killed at three sites in Zambia, by what poachers took and whether the elephant had tusks</caption><thead><tr><td>What poachers took</td>' +
+    SITES.map((s, i) => '<th scope="col" data-col="' + i + '"><button type="button" data-site="' + i + '">' + s + '</button></th>').join('') + '</tr></thead><tbody>';
+  ROWS.forEach((r, k) => {
+    if (k === 0 || ROWS[k-1].tusks !== r.tusks) h += '<tr class="grp"><th colspan="4" scope="colgroup">' + (r.tusks ? 'Tusks present' : 'No tusks (tuskless)') + '</th></tr>';
+    h += '<tr data-r="' + k + '"><th scope="row"><button type="button" data-row="' + k + '"><span class="look">👉 Look here:</span>' + r.name + '</button></th>' + r.v.map((n, i) => '<td data-col="' + i + '" data-row="' + k + '">' + n + '</td>').join('') + '</tr>';
+  });
+  h += '<tr class="tot" data-r="tot"><th scope="row"><span class="look">👉 Look here:</span>Total killed</th>' + TOTAL.map((n, i) => '<td data-col="' + i + '" data-site="' + i + '">' + n + '</td>').join('') + '</tr></tbody>';
+  $('tbl').innerHTML = h;
+}
+$('tbl').addEventListener('click', e => {
+  const t = e.target.closest('[data-site],[data-row]'); if (!t) return;
+  state.pick = t.dataset.site !== undefined ? {type:'site', i:+t.dataset.site} : {type:'row', i:+t.dataset.row};
+  save(); renderPick();
+});
+function clearHints(){ document.querySelectorAll('#tbl tr.hint').forEach(r => r.classList.remove('hint')); }
+function hintRows(rows){ clearHints(); rows.forEach(k => document.querySelector('#tbl tr[data-r="' + k + '"]').classList.add('hint')); }
+
+const HATCH = id => '<defs><pattern id="' + id + '" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fff"/><rect width="4" height="8" fill="#b35c00"/></pattern></defs>';
+const T = (x, y, s, o) => '<text x="' + x + '" y="' + y + '" font-size="' + ((o && o.fs) || 15) + '" text-anchor="' + ((o && o.a) || 'middle') + '" font-weight="' + ((o && o.w) || 400) + '" fill="' + ((o && o.f) || '#1d2433') + '">' + s + '</text>';
+function renderPick(){
+  const p = state.pick;
+  document.querySelectorAll('#tbl .sel').forEach(c => c.classList.remove('sel'));
+  document.querySelectorAll('#tbl button').forEach(b => b.setAttribute('aria-pressed', String(p.type === 'site' ? b.dataset.site === String(p.i) : b.dataset.row === String(p.i))));
+  document.querySelectorAll(p.type === 'site' ? '#tbl [data-col="' + p.i + '"]' : '#tbl tr[data-r="' + p.i + '"] > *').forEach(c => c.classList.add('sel'));
+  const L = 20, R = 620, X = v => L + v / 140 * (R - L);
+  const axis = (top, y) => { let s = ''; for (let v = 0; v <= 140; v += 20) s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + top + '" y2="' + y + '" stroke="#d6d0c2"/>' + T(X(v), y + 18, v, {fs:14}); return s + '<line x1="' + L + '" x2="' + R + '" y1="' + y + '" y2="' + y + '" stroke="#1d2433" stroke-width="2"/>' + T((L + R) / 2, y + 38, 'Number of elephants killed', {fs:14, w:600}); };
+  if (p.type === 'site'){
+    const i = p.i, t = TUSK[i], b = BARE[i];
+    /* South Luangwa is the site students work out, so its numbers stay hidden until they answer. */
+    const kt = i !== SL || QS[1].ok(state.ans.q2), kb = i !== SL || QS[2].ok(state.ans.q3);
+    const lt = 'Tusked: ' + (kt ? t : '?'), lb = 'Tuskless: ' + (kb ? b : '?');
+    $('chartTitle').textContent = SITES[i] + ': tusked and tuskless kills';
+    $('chart').innerHTML = '<svg viewBox="0 0 640 152" role="img" aria-label="Stacked bar for ' + SITES[i] + '. ' + lt.replace('?', 'work it out from the table') + '. ' + lb.replace('?', 'work it out from the table') + '. The tusked part is much longer."><g>' + HATCH('h1') + axis(34, 112) +
+      '<rect x="' + L + '" y="46" width="' + (X(t) - L) + '" height="54" fill="#1f5f8b" stroke="#1d2433" stroke-width="1.5"/>' +
+      (b ? '<rect x="' + X(t) + '" y="46" width="' + (X(b) - L) + '" height="54" fill="url(#h1)" stroke="#1d2433" stroke-width="1.5"/>' : '') +
+      '<rect x="' + L + '" y="8" width="18" height="16" fill="#1f5f8b" stroke="#1d2433"/>' + T(L + 25, 22, lt, {a:'start', w:700}) +
+      '<rect x="' + (L + 170) + '" y="8" width="18" height="16" fill="url(#h1)" stroke="#1d2433"/>' + T(L + 195, 22, lb + ' (striped)', {a:'start', w:700}) + '</g></svg>';
+    $('chartNote').textContent = kt && kb ? 'Total killed: ' + TOTAL[i] + ' elephants. Blue + striped = the whole bar.' : 'Your turn! Add up rows in the table to replace each question mark.';
+  } else {
+    const r = ROWS[p.i];
+    $('chartTitle').textContent = r.name;
+    $('chart').innerHTML = '<svg viewBox="0 0 640 170" role="img" aria-label="Bar chart. ' + SITES.map((s, i) => s + ': ' + r.v[i]).join('. ') + '."><g>' + HATCH('h1') +
+      '<line x1="150" x2="150" y1="4" y2="124" stroke="#1d2433" stroke-width="2"/>' +
+      SITES.map((s, i) => { const y = 10 + i * 38, w = r.v[i] / 80 * 440; return T(142, y + 20, s, {a:'end', w:600}) + (w ? '<rect x="150" y="' + y + '" width="' + w + '" height="28" fill="' + (r.tusks ? '#1f5f8b' : 'url(#h1)') + '" stroke="#1d2433" stroke-width="1.5"/>' : '') + T(158 + w, y + 20, r.v[i], {a:'start', w:700}); }).join('') +
+      T(370, 148, 'Number of elephants killed', {fs:14, w:600}) + '</g></svg>';
+    $('chartNote').textContent = r.means + ' Ivory taken? ' + (r.ivory ? 'Yes.' : 'No.');
+  }
+}
+
+/* ---------- Station 2: questions ---------- */
+const rowsWhere = f => ROWS.map((r, k) => f(r) ? k : -1).filter(k => k >= 0);
+const TR = rowsWhere(r => r.tusks), BR = rowsWhere(r => !r.tusks), IR = rowsWhere(r => r.ivory);
+const add = (rows, i) => rows.map(k => ROWS[k].v[i]).join(' + ');
+const QS = [
+  {id:'q1', text:'At which site were the <b>most</b> elephants killed?', opts:SITES, ok:a => a === SITES[MOST],
+   hint:() => ({t:'Compare the three numbers in the "Total killed" row. Which is largest?', rows:['tot']}),
+   yes:SITES[MOST] + ' had the most, with ' + TOTAL[MOST] + ' killed.'},
+  {id:'q2', text:'How many elephants <b>with tusks</b> were killed in <b>South Luangwa</b>?', ok:a => num(a) === TUSK[SL],
+   hint:v => ({rows:TR, t: v === TOTAL[SL] ? 'That is everyone killed there. Leave out the elephants with no tusks.'
+     : TR.some(k => ROWS[k].v[SL] === v) ? 'That is only one row. Add all four "Tusks present" rows.'
+     : v === TUSK[0] || v === TUSK[1] ? 'That is a different site. Use the South Luangwa column.'
+     : v === sum(TUSK) ? 'That is all three sites. Use only the South Luangwa column.'
+     : 'Add the four "Tusks present" rows in the South Luangwa column.'}),
+   yes:add(TR, SL) + ' = ' + TUSK[SL] + ' tusked elephants.'},
+  {id:'q3', text:'How many <b>tuskless</b> elephants were killed in <b>South Luangwa</b>?', ok:a => num(a) === BARE[SL],
+   hint:v => ({rows:BR, t: BR.some(k => ROWS[k].v[SL] === v) ? 'That is only one row. There are two "No tusks" rows to add.'
+     : v === BARE_ALL ? 'That is all three sites. Use only the South Luangwa column.'
+     : 'Add the two "No tusks (tuskless)" rows in the South Luangwa column.'}),
+   yes:add(BR, SL) + ' = ' + BARE[SL] + ' tuskless elephants.'},
+  {id:'q4', text:'Across <b>all three sites</b>, how many elephants had their <b>ivory taken</b>?', ok:a => num(a) === IVORY,
+   hint:v => ({rows:IR, t: IR.some(k => sum(ROWS[k].v) === v) ? 'You added one row. There is another row where the ivory was poached.'
+     : SITES.some((_, i) => siteSum(i, r => r.ivory) === v) ? 'That is one site. Do the same for the other two sites, then add them.'
+     : 'Two rows say the ivory was poached. "Intact" means it was not taken. Add those two rows across all three sites.'}),
+   yes:IR.map(k => '(' + ROWS[k].v.join(' + ') + ')').join(' + ') + ' = ' + IVORY + ' elephants.'},
+  {id:'q5', text:'Which elephants do poachers kill <b>more often</b>?', opts:['Tusked','Tuskless'], ok:a => a === 'Tusked',
+   hint:() => ({t:'Compare the four "Tusks present" rows with the two "No tusks" rows. Which group has bigger numbers?', rows:TR.concat(BR)}),
+   yes:'At every site, far more tusked elephants were killed than tuskless ones.'}
+];
+const C1 = {id:'c1', chal:true, unit:'%', text:'What <b>percentage of all kills</b>, at all three sites together, were tuskless? Round to one decimal place.',
+  ok:a => { const v = num(a), x = BARE_ALL / KILLS * 100; return Math.abs(v - x) < 0.051; },
+  hint:v => ({rows:BR.concat(['tot']), t: v === BARE_ALL ? 'That is the number of tuskless kills. Now divide it by all the kills and multiply by 100.'
+    : Math.abs(v - BARE_ALL / KILLS) < 0.006 ? 'That is the decimal. Multiply by 100 to make it a percent.'
+    : Math.abs(v - BARE_ALL / sum(TUSK) * 100) < 0.051 ? 'Very close! Divide by all kills, not just the tusked ones.'
+    : Math.abs(v - BARE[SL] / TOTAL[SL] * 100) < 0.06 ? 'That is just South Luangwa. Use all three sites.'
+    : v === 3 || v === 4 ? 'Close. Give your answer to one decimal place.'
+    : 'Tuskless kills ÷ all kills × 100. Add the marked rows across all three sites first.'}),
+  yes:BARE_ALL + ' ÷ ' + KILLS + ' × 100 ≈ ' + (BARE_ALL / KILLS * 100).toFixed(1) + '%.'};
+
+function buildQs(){
+  $('qs').innerHTML = QS.map((q, n) => qHtml(q, n + 1 + '.')).join('');
+  if (ADV){ $('adv1').hidden = false; $('adv1').innerHTML = '<h3 style="margin-top:12px">Challenge (optional)</h3>' + qHtml(C1, 'C1.'); }
+  QS.concat(ADV ? [C1] : []).forEach(q => {
+    const card = $('card-' + q.id);
+    if (q.opts) card.querySelectorAll('.choice').forEach(b => b.addEventListener('click', () => { state.ans[q.id] = b.dataset.v; check(q, true); }));
+    else {
+      const inp = card.querySelector('input');
+      inp.addEventListener('input', () => { state.ans[q.id] = inp.value; if (q.ok(inp.value)) check(q, true); else { save(); mark(q, null); setFb($('fb-' + q.id), '', ''); refresh2(); } });
+      inp.addEventListener('change', () => check(q, true));
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(q, true); });
+      card.querySelector('.btn').addEventListener('click', () => check(q, true));
+    }
+  });
+}
+function qHtml(q, n){
+  return '<div class="qcard" id="card-' + q.id + '"><div id="lab-' + q.id + '"><span class="qnum">' + n + '</span> ' + q.text + '</div><div class="qrow"' + (q.opts ? ' role="group" aria-labelledby="lab-' + q.id + '"' : '') + '>' +
+    (q.opts ? q.opts.map(o => '<button type="button" class="choice" data-v="' + o + '">' + o + '</button>').join('')
+      : '<input type="text" inputmode="decimal" autocomplete="off" aria-labelledby="lab-' + q.id + '" aria-describedby="fb-' + q.id + '">' + (q.unit || '') + '<button type="button" class="btn secondary small">Check</button>') +
+    '</div><div class="fb" id="fb-' + q.id + '" role="status"></div></div>';
+}
+function mark(q, st){
+  const card = $('card-' + q.id); card.classList.toggle('done', st === 'ok');
+  const inp = card.querySelector('input');
+  if (inp){ inp.classList.remove('ok','bad'); if (st) inp.classList.add(st); inp.setAttribute('aria-invalid', String(st === 'bad')); }
+}
+/* live = the student just answered (move the row markers); otherwise we are only repainting saved answers */
+function check(q, live){
+  const a = state.ans[q.id] || '', fb = $('fb-' + q.id), card = $('card-' + q.id);
+  if (q.opts) card.querySelectorAll('.choice').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === a)));
+  else if (card.querySelector('input').value !== a) card.querySelector('input').value = a;
+  if (!a.trim()){ mark(q, null); setFb(fb, live ? 'info' : '', live ? 'Type a number first.' : ''); }
+  else if (q.ok(a)){ mark(q, 'ok'); setFb(fb, 'ok', '✓ Correct! ' + q.yes); if (live) clearHints(); }
+  else if (!q.opts && isNaN(num(a))){ mark(q, 'bad'); setFb(fb, 'bad', '✗ Type a number, using digits only.'); }
+  else { const h = q.hint(num(a)); mark(q, 'bad'); setFb(fb, 'bad', '✗ Not yet. ' + h.t); if (live) hintRows(h.rows); }
+  if (live) save();
+  refresh2();
+}
+function refresh2(){
+  const n = QS.filter(q => q.ok(state.ans[q.id])).length;
+  setFb($('s2fb'), n === 5 ? 'ok' : 'info', n === 5 ? '✓ All 5 correct. Station 2 complete!' : n + ' of 5 correct');
+  renderPick(); updateProgress();
+}
+
+/* ---------- Station 3 ---------- */
+function renderBars(){
+  const Tp = 24, B = 300, L = 74, Y = v => B - v / 100 * (B - Tp), p = state.pct;
+  let s = HATCH('h2');
+  for (let v = 0; v <= 100; v += 10) s += '<line x1="' + L + '" x2="590" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="' + (v % 20 ? '#ece7db' : '#cfc8b8') + '"/>' + (v % 20 ? '' : T(L - 8, Y(v) + 5, v + '%', {a:'end'}));
+  const bar = (cx, d, extra) => '<rect x="' + (cx - 48) + '" y="' + Y(d.v) + '" width="96" height="' + (B - Y(d.v)) + '" ' + extra + '/>' + T(cx, Y(d.v) - 8, d.v + '%', {fs:20, w:800}) + T(cx, B + 22, d.name, {w:700}) + T(cx, B + 41, d.sub, {fs:14});
+  s += bar(155, GRAPH[0], 'fill="#1f5f8b" stroke="#1d2433" stroke-width="1.5"') + bar(330, GRAPH[1], 'fill="url(#h2)" stroke="#1d2433" stroke-width="1.5"');
+  if (p !== null) s += bar(505, {v:p, name:'My prediction', sub:'(10 to 20 years)'}, 'fill="#f3ecfa" stroke="#5B2A86" stroke-width="3" stroke-dasharray="8 5"');
+  s += '<line x1="' + L + '" x2="' + L + '" y1="' + Tp + '" y2="' + B + '" stroke="#1d2433" stroke-width="2"/><line x1="' + L + '" x2="590" y1="' + B + '" y2="' + B + '" stroke="#1d2433" stroke-width="2"/>' +
+    '<text transform="translate(18 ' + (Tp + B) / 2 + ') rotate(-90)" text-anchor="middle" font-size="15" font-weight="700" fill="#1d2433">Tuskless females (%)</text>';
+  $('barChart').innerHTML = '<svg viewBox="0 0 600 350" role="img" aria-label="Bar graph of the percentage of females without tusks. All ages: 6 percent. Civil war survivors, 20 years and older: 50 percent.' + (p !== null ? ' My prediction for ages 10 to 20: ' + p + ' percent.' : '') + '">' + s + '</svg>';
+}
+const changed = () => state.saved && (state.saved.percent !== state.pct || state.saved.reason !== state.reason.trim());
+const predHtml = () => '<p><b>My saved prediction: ' + state.saved.percent + '%</b> of females aged 10 to 20 have no tusks.</p><p><b>My reason:</b> ' + esc(state.saved.reason) + '</p>';
+function renderSaved(){
+  $('savedBox').hidden = !state.saved;
+  $('savedBox').innerHTML = state.saved ? predHtml() + '<p class="muted">You will see this again in Lesson 19.</p>' : '';
+}
+function setPct(v, from){
+  state.pct = v;
+  if (from !== 'slider') $('slider').value = v === null ? 0 : v;
+  if (from !== 'box') $('pctBox').value = v === null ? '' : v;
+  $('slider').setAttribute('aria-valuetext', v === null ? 'Not set yet' : v + ' percent');
+  renderBars();
+}
+function edited(){ save(); setFb($('predFb'), changed() ? 'info' : '', changed() ? 'You changed your answer. Press "Save my prediction" to keep the new one.' : ''); }
+$('slider').addEventListener('input', () => { setPct(+$('slider').value, 'slider'); edited(); });
+$('pctBox').addEventListener('input', () => { const v = num($('pctBox').value); setPct(Number.isInteger(v) && v >= 0 && v <= 100 ? v : null, 'box'); edited(); });
+$('reason').addEventListener('input', () => { state.reason = $('reason').value; edited(); });
+$('savePred').addEventListener('click', () => {
+  if (state.pct === null){ setFb($('predFb'), 'bad', 'Move the slider, or type a whole number from 0 to 100.'); $('pctBox').focus(); return; }
+  if (state.reason.trim().length < 15){ setFb($('predFb'), 'bad', 'Add your reason in a full sentence. What in the graph makes you think so?'); $('reason').focus(); return; }
+  state.saved = {percent:state.pct, reason:state.reason.trim(), savedAt:new Date().toISOString(), lesson:18};
+  let ok = true;
+  try { localStorage.setItem(PRED_KEY, JSON.stringify(state.saved)); } catch(e){ ok = false; }
+  writeNow(); renderSaved(); updateProgress();
+  if (ok) setFb($('predFb'), 'ok', '✓ Prediction saved. Station 3 complete.');
+  else setFb($('predFb'), 'info', 'This browser will not save your prediction for Lesson 19. Use "Copy my results" at the end to keep it.');
+});
+
+/* Challenge 2 */
+function initC2(){
+  if (!ADV) return;
+  $('adv2').hidden = false;
+  $('adv2').innerHTML = '<h3 style="margin-top:14px">Challenge (optional)</h3><div class="qcard"><label for="c2"><span class="qnum">C2.</span> About 6% of all females are tuskless. Why is the percentage of <b>kills</b> that were tuskless (your answer to C1) <b>lower</b> than that?</label><textarea class="long" id="c2" rows="3" style="min-height:76px;margin-top:6px"></textarea><button type="button" class="btn secondary small" id="c2btn">Check my ideas</button><div class="fb" id="c2fb" role="status"></div></div>';
+  $('c2').addEventListener('input', () => { state.c2 = $('c2').value; save(); setFb($('c2fb'), '', ''); });
+  $('c2btn').addEventListener('click', () => {
+    const t = state.c2.toLowerCase(), fb = $('c2fb');
+    const want = /ivory|money|sell|valu|worth|profit/.test(t);
+    const avoid = /(less|not|n't|un)\s?(likely|often|target|want|kill|hunt|poach)|rarely|avoid|ignor|skip|surviv|fewer|left alone|leave|target|prefer|choose|no reason|look for/.test(t);
+    if (t.trim().length < 20) setFb(fb, 'info', 'Write at least one full sentence first.');
+    else if (want && avoid) setFb(fb, 'ok', '✓ You wrote about what poachers want and how that affects tuskless elephants. Read it once more: does it explain why the percentage is lower?');
+    else setFb(fb, 'info', want ? 'Good start. Now explain: how does that change the chance that a tuskless elephant is killed?' : avoid ? 'Good start. Now explain why: what are most poachers after?' : 'Think about what most poachers are after. If kills were random, what percentage would be tuskless?');
+  });
+}
+
+/* ---------- Finish ---------- */
+function buildResults(){
+  const L = ['Lesson 18: Tusklessness', 'Date: ' + new Date().toLocaleDateString('en-US'), '',
+    'STATION 1: Phenomenon', 'What I noticed: ' + (state.notice.trim() || '(not answered)'), '', 'STATION 2: Poaching data'];
+  const names = {q1:'Site with the most kills', q2:'Tusked kills in South Luangwa', q3:'Tuskless kills in South Luangwa', q4:'Ivory taken, all three sites', q5:'Killed more often'};
+  const line = q => { const a = (state.ans[q.id] || '').trim(); return a ? a + (q.unit && !/%/.test(a) ? q.unit : '') + ' (' + (q.ok(a) ? 'correct' : 'not correct yet') + ')' : '(not answered)'; };
+  QS.forEach((q, i) => L.push((i + 1) + '. ' + names[q.id] + ': ' + line(q)));
+  if (ADV) L.push('Challenge 1. Percentage of all kills that were tuskless: ' + line(C1));
+  L.push('', 'STATION 3: Survivors', 'Graph: 6% of all ages and 50% of civil war survivors (20+ years) are tuskless.');
+  const p = state.saved;
+  L.push('My prediction for females aged 10 to 20: ' + (p ? p.percent + '%' : state.pct !== null ? state.pct + '% (not saved yet)' : '(not answered)'));
+  L.push('My reason: ' + (p ? p.reason : state.reason.trim() || '(not answered)'));
+  if (ADV) L.push('Challenge 2. Why the tuskless share of kills is below 6%: ' + (state.c2.trim() || '(not answered)'));
+  L.push('', 'Stations complete: ' + STN.filter(s => DONE[s]()).length + ' of 3');
+  return L.join('\n');
+}
+function renderFinish(){
+  $('summary').innerHTML = STN.map(id => { const d = DONE[id]();
+    return '<li><span class="' + (d ? 'st-ok' : 'muted') + '">' + (d ? '✓ Complete' : '○ Not finished') + '</span> ' + INFO[id][0] + (d ? '' : ' <button type="button" class="btn secondary small" data-go="' + id + '">Go back<span class="sr-only"> to ' + INFO[id][0] + '</span></button>') + '</li>'; }).join('');
+  $('finPred').hidden = !state.saved; $('finPred').innerHTML = state.saved ? predHtml() : '';
+  const all = STN.every(s => DONE[s]());
+  $('exitBox').innerHTML = (all ? '<b>Great work: all three stations are complete!</b>' : '<b>Almost there.</b> Finish the stations above if you can.') + ' Next: paste your results into your Google Doc, then <b>take the Exit Check</b>.' +
+    (EXIT_CHECK_URL ? ' <a href="' + esc(EXIT_CHECK_URL) + '" target="_blank" rel="noopener">Open the Exit Check (opens in a new tab)</a>' : '');
+  $('resultsText').value = buildResults(); setFb($('copyFb'), '', '');
+}
+$('copyBtn').addEventListener('click', async () => {
+  const txt = buildResults(), ta = $('resultsText'), fb = $('copyFb'), yes = '✓ Copied! Now paste it into your Google Doc with Ctrl+V.';
+  ta.value = txt;
+  try { await navigator.clipboard.writeText(txt); setFb(fb, 'ok', yes); return; } catch(e){}
+  ta.focus(); ta.select();
+  try { if (document.execCommand('copy')){ setFb(fb, 'ok', yes); return; } } catch(e){}
+  setFb(fb, 'info', 'Your browser blocked copying. The text below is selected: press Ctrl+C to copy it.');
+});
+
+/* ---------- Init ---------- */
+function renderAll(){
+  $('notice').value = state.notice; checkNotice(false);
+  QS.concat(ADV ? [C1] : []).forEach(q => check(q, false));
+  $('reason').value = state.reason; setPct(state.pct); renderSaved(); edited();
+  if (ADV){ $('c2').value = state.c2; setFb($('c2fb'), '', ''); }
+}
+if (ADV) $('advBadge').hidden = false;
+initVideo(); buildTable(); buildQs(); initC2(); renderAll();
+if (!writeNow()) $('saveNote').textContent = 'This browser is not saving your work. Finish in one sitting, and use "Copy my results" at the end.';
+show(state.screen, false);
+window.addEventListener('pagehide', writeNow);
+})();
+</script>
+</body>
+</html>
