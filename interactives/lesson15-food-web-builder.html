@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Web Builder</title>
+<meta name="claude:search" content="A food web game for a biology lesson: sort savanna organism cards into producers and consumers, build a food chain and energy pyramid, draw a food web, and play drought, fire or poaching cards to see effects ripple through the web. Card-based, earthy savanna colors, works with mouse, touch and keyboard.">
+<!--
+  Lesson 15 Food Web Builder
+  Replaces the paper Gorongosa food web cards. One self-contained file: no server, no login, no outside libraries.
+
+  TEACHER NOTES
+  - The driving question and learning targets in TEXT below are copied from the Lesson 15 student doc. Edit both together.
+  - HHMI's official card set may use different organism names. To match it, edit ORGS below
+    (name, desc, eats). Pictures are simple drawings in ICONS; replace any entry with your own SVG.
+  - Warthog's card says "grasses, roots and insects". There is no roots card, so roots count as part of grasses.
+  - Add ?advanced=1 (or #advanced) to the address to turn on the challenge questions.
+-->
+<style>
+:root{--bg:#f6f1e4;--card:#fffdf7;--ink:#1f2a1c;--mute:#5a6352;--green:#3d7a2a;--green2:#e3efd9;--sand:#e9dcbf;--rust:#b4471f;--sky:#2c6e9b;--line:#cbbf9f;--ok:#1f6e3a;--bad:#a1261c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI",Roboto,Arial,sans-serif;overflow-x:hidden}
+h1,h2,h3{line-height:1.15;margin:0 0 8px}
+h1{font-size:30px}h2{font-size:25px}h3{font-size:19px}
+p{margin:6px 0}
+header{background:#2f4a22;color:#fff}
+header .in{max-width:1320px;margin:auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+header b{font-size:20px}
+.prog{display:flex;gap:6px;align-items:center;flex:1;max-width:620px}
+.prog button{flex:1;background:#5c7a4a;color:#fff;border:0;border-radius:6px;padding:6px 4px;font-size:14px;min-height:40px}
+.prog button.done{background:#9fd27f;color:#14240c}
+.prog button.cur{outline:3px solid #ffd36b;outline-offset:1px}
+.prog button:disabled{opacity:.55}
+main{max-width:1320px;margin:auto;padding:14px 16px 40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cols{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:9px 16px;min-height:44px;background:var(--green);color:#fff;cursor:pointer}
+button.ghost{background:var(--sand);color:var(--ink)}
+button.small{min-height:36px;padding:5px 11px;font-size:15px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #e0a400;outline-offset:2px}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
+label{font-weight:600}
+.msg{min-height:1.5em;font-weight:600}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.tip{background:var(--green2);border-left:5px solid var(--green);padding:8px 12px;border-radius:6px}
+.warn{background:#fbe7d6;border-left:5px solid var(--rust);padding:8px 12px;border-radius:6px}
+.hidden{display:none!important}
+/* cards */
+.deck{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(196px,1fr))}
+.card{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center;text-align:left;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:6px 8px;font-weight:400;min-height:64px;touch-action:none;user-select:none}
+.card svg{width:64px;height:40px;background:#f1ead6;border-radius:6px}
+.card b{display:block;font-size:16px;line-height:1.2}
+.card small{display:block;font-size:13.5px;line-height:1.25;color:var(--mute)}
+.card[aria-pressed=true]{border-color:#e0a400;box-shadow:0 0 0 3px #ffd36b}
+.card.wrong{border-color:var(--bad);border-style:dashed}
+.card .hint{grid-column:1/-1;font-size:13.5px;color:var(--bad);font-weight:600}
+.card.right::after{content:"✓ correct";grid-column:1/-1;font-size:13px;color:var(--ok);font-weight:700}
+@media (prefers-reduced-motion:no-preference){.card.wiggle{animation:wig .45s 2}}
+@keyframes wig{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+.bins{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin-top:12px}
+.bin{border:3px dashed var(--line);border-radius:12px;padding:10px;min-height:130px;background:#fbf8ef;color:var(--ink);text-align:left;font-weight:400;display:block;width:100%}
+.bin.over,.slot.over{border-color:var(--green);background:var(--green2)}
+.bin h3{display:flex;justify-content:space-between}
+.bin .deck{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+/* chain */
+.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch}
+.slot{border:3px dashed var(--line);border-radius:12px;padding:8px;min-height:120px;background:#fbf8ef;color:var(--ink);text-align:left;font-weight:400;display:block;width:100%}
+.slot .lab{font-size:14px;font-weight:700;color:var(--mute);display:block;margin-bottom:4px}
+.slot.filled{border-style:solid;border-color:var(--green)}
+.slot:disabled{opacity:.55}
+.arrowtxt{font-size:14px;color:var(--mute)}
+.pyr{display:grid;gap:6px;justify-items:center;margin-top:10px}
+.pyr div{background:#cfe3bd;border:1px solid var(--green);border-radius:6px;padding:6px 10px;text-align:center;font-size:15px}
+.pyrin{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0}
+/* web */
+.webwrap{position:relative;width:100%;aspect-ratio:1000/520;background:linear-gradient(#f9f4e4,#efe4c6);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.webwrap svg.lines{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;transform:translate(-50%,-50%);width:124px;padding:3px 5px;border-radius:9px;background:#fff;color:var(--ink);border:2px solid var(--line);font-weight:600;font-size:14px;line-height:1.15;text-align:center;min-height:44px;transition:opacity .6s,box-shadow .6s,transform .6s}
+.node .ct{display:block;font-weight:400;font-size:12.5px;color:var(--mute)}
+.node.sel{border-color:#e0a400;box-shadow:0 0 0 4px #ffd36b}
+.node.need{border-style:dashed;border-color:var(--rust)}
+.node.chainn{border-color:var(--green)}
+.node .eff{display:block;font-size:13px;font-weight:700}
+.node.up{box-shadow:0 0 14px 5px #ffd36b;border-color:#c98a00}
+.node.down{opacity:.45;border-style:dashed}
+.node.mixed{border-color:var(--sky);border-style:double;border-width:4px}
+.tray{display:flex;flex-wrap:wrap;gap:6px}
+.tray button{font-size:15px;min-height:40px;padding:6px 10px}
+.legend{font-size:14px;color:var(--mute)}
+.alist{max-height:180px;overflow:auto;font-size:15px;margin:6px 0;padding:0;list-style:none}
+.alist li{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:2px 0}
+/* disturbance */
+.dcards{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.dcard{background:#fff;color:var(--ink);border:2px solid var(--line);text-align:left;font-weight:400;padding:10px 12px;border-radius:12px}
+.dcard b{font-size:18px;display:block}
+.dcard[aria-pressed=true]{border-color:var(--rust);box-shadow:0 0 0 3px #f3b18f}
+.dcard .done{color:var(--ok);font-weight:700;font-size:14px}
+.preds{display:grid;gap:8px}
+.preds div{display:grid;grid-template-columns:15em minmax(0,1fr);gap:8px;align-items:center}
+.expl{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.expl div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:15.5px}
+pre.out{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;font:15px/1.45 Consolas,monospace;max-height:340px;overflow:auto}
+ul.targets{margin:6px 0 0;padding-left:22px}
+@media (max-width:900px){.chain{grid-template-columns:1fr 1fr}.dcards,.expl{grid-template-columns:1fr}.preds div{grid-template-columns:1fr}.bins{grid-template-columns:1fr}.node{width:92px;font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+ <b>Food Web Builder · Gorongosa</b>
+ <nav class="prog" id="prog" aria-label="Stations"></nav>
+ <button class="ghost small" id="reset" type="button">Start over</button>
+</div></header>
+<main id="app"></main>
+<p class="hidden" aria-live="polite" id="live"></p>
+
+<script>
+{
+/* ================= Editable content ================= */
+const TEXT={
+ question:'How does energy move from plants to lions in Gorongosa National Park, and why are there so many more zebras than lions?',
+ targets:['I can build a food chain and a food web and explain which way energy flows.',
+  'I can use the 10% rule to calculate how much energy reaches each trophic level.',
+  'I can predict how a disturbance, like a drought or a fire, would affect each trophic level.',
+  'I can use evidence from Part 1 to explain how lions and herbivores get their energy.'],
+ exit:'Paste your results and your food web screenshot into your Lesson 15 Google Doc, then take the Lesson 15 Exit Check (Google Form).'};
+// type: p = producer, c = consumer. eats = ids of what it eats.
+const ORGS=[
+ {id:'grass',name:'Grasses',type:'p',desc:'Makes its own food from sunlight, water and air.',eats:[]},
+ {id:'trees',name:'Trees and shrubs',type:'p',desc:'Makes its own food from sunlight, water and air.',eats:[]},
+ {id:'fruit',name:'Fruit and seeds of trees',type:'p',desc:'Stores energy the tree captured from sunlight.',eats:[]},
+ {id:'water',name:'Water plants',type:'p',desc:'Makes its own food from sunlight in lakes and rivers.',eats:[]},
+ {id:'insects',name:'Insects',type:'c',desc:'Eats grasses, trees and shrubs.',eats:['grass','trees']},
+ {id:'elephant',name:'Elephant',type:'c',desc:'Eats grasses, trees and shrubs, and fruit.',eats:['grass','trees','fruit']},
+ {id:'warthog',name:'Warthog',type:'c',desc:'Eats grasses, roots and insects.',eats:['grass','insects']},
+ {id:'impala',name:'Impala',type:'c',desc:'Eats grasses, trees and shrubs.',eats:['grass','trees']},
+ {id:'zebra',name:'Zebra',type:'c',desc:'Eats grasses.',eats:['grass']},
+ {id:'buffalo',name:'Buffalo',type:'c',desc:'Eats grasses.',eats:['grass']},
+ {id:'waterbuck',name:'Waterbuck',type:'c',desc:'Eats grasses and water plants.',eats:['grass','water']},
+ {id:'baboon',name:'Baboon',type:'c',desc:'Eats fruit and seeds, and insects.',eats:['fruit','insects']},
+ {id:'shrew',name:'Shrew',type:'c',desc:'Eats insects.',eats:['insects']},
+ {id:'fish',name:'Fish',type:'c',desc:'Eats water plants and insects.',eats:['water','insects']},
+ {id:'serval',name:'Serval',type:'c',desc:'Eats shrews and insects.',eats:['shrew','insects']},
+ {id:'eagle',name:'Fish eagle',type:'c',desc:'Eats fish.',eats:['fish']},
+ {id:'croc',name:'Crocodile',type:'c',desc:'Eats fish, waterbuck and impala.',eats:['fish','waterbuck','impala']},
+ {id:'lion',name:'Lion',type:'c',desc:'Eats warthogs, zebras, buffalo, waterbuck and impala.',eats:['warthog','zebra','buffalo','waterbuck','impala']}];
+// Positions on the food web board (percent of width / height), roughly by trophic level.
+const POS={lion:[13,11],croc:[38,11],eagle:[63,11],serval:[87,11],warthog:[12,36],baboon:[37,36],shrew:[62,36],fish:[87,36],
+ elephant:[8,63],impala:[24,63],zebra:[40,63],buffalo:[56,63],waterbuck:[72,63],insects:[89,63],grass:[14,89],trees:[38,89],fruit:[62,89],water:[86,89]};
+const LEVEL_OF={grass:0,trees:0,fruit:0,water:0,insects:1,elephant:1,impala:1,zebra:1,buffalo:1,waterbuck:1,warthog:2,baboon:2,shrew:2,fish:2,serval:3,eagle:3,croc:3,lion:3};
+const LEVELS=['Producers (plants)','Primary consumers (plant eaters)','Secondary consumers','Tertiary consumers (top predators)'];
+const DIST=[
+ {id:'drought',name:'Drought',text:'The rains stop from July to September. Lakes and rivers dry up. Animals compete for the few green plants and gather at a few water holes.',
+  eff:{grass:'down',trees:'down',fruit:'down',water:'down',insects:'down',elephant:'down',impala:'down',zebra:'down',buffalo:'down',waterbuck:'down',warthog:'down',baboon:'down',shrew:'down',fish:'down',serval:'down',eagle:'down',croc:'mixed',lion:'mixed'},
+  expl:['With no rain, grasses dry out and water plants die as lakes and rivers shrink. Trees with deep roots last longer but make less fruit.',
+   'Plant eaters have less green food and crowd around a few water holes, so many weaken, starve or move away.',
+   'Animals that eat insects or fish lose food as insects and fish die off.',
+   'At first, predators can do well because thirsty prey gather at water holes where they are easy to catch. If the drought goes on, fewer prey means fewer predators.']},
+ {id:'fire',name:'Fire',text:'The grasslands burn. Old grass is cleared and nutrients return to the soil. New grass grows, and shrubs and trees are kept out of the grassland.',
+  eff:{grass:'up',trees:'down',fruit:'down',water:'same',insects:'mixed',elephant:'mixed',impala:'mixed',zebra:'up',buffalo:'up',waterbuck:'up',warthog:'up',baboon:'mixed',shrew:'mixed',fish:'same',serval:'mixed',eagle:'same',croc:'same',lion:'up'},
+  expl:['Fire returns nutrients to the soil, so fresh new grass grows. Fire also keeps young trees and shrubs out of the grassland. Water plants are not affected.',
+   'Grazers such as zebra, buffalo and waterbuck gain fresh grass. Animals that also eat shrubs and trees lose some food, and insects lose shelter at first.',
+   'Effects are mixed: warthogs gain new grass, baboons find less fruit, and shrews depend on how fast insects recover.',
+   'Lions can gain as grazer herds grow. Predators that feed in or near water, like the fish eagle, are hardly affected.']},
+ {id:'poach',name:'Poaching',text:'People kill large herbivores and predators, as happened during Mozambique\u2019s civil war.',
+  eff:{grass:'up',trees:'up',fruit:'up',water:'same',insects:'up',elephant:'down',impala:'down',zebra:'down',buffalo:'down',waterbuck:'down',warthog:'down',baboon:'same',shrew:'same',fish:'same',serval:'same',eagle:'same',croc:'mixed',lion:'down'},
+  expl:['With far fewer large herbivores eating them, grasses, shrubs and trees grow thicker and spread.',
+   'Large herbivores such as elephant, buffalo, zebra, waterbuck and impala are killed, so their numbers crash. Insects can gain from the extra plants.',
+   'Warthogs were hunted too and decline. Small animals people did not hunt, like shrews and fish, change little.',
+   'Lions are killed and also lose their prey, so they decline sharply. Crocodiles lose prey on land but can still eat fish.']}];
+const EFF_LABEL={up:'▲ more',down:'▼ fewer',mixed:'◆ mixed',same:'— little change'};
+const PYR=[3500000,350000,35000,3500];
+const SLOT_NAMES=['Producer','Primary consumer','Secondary consumer','Tertiary consumer'];
+
+/* ================= Pictures (simple drawings; replace freely) ================= */
+const a=(body)=>`<svg viewBox="0 0 64 40" role="img" aria-label="%ALT%">${body}</svg>`;
+const ICONS={
+ grass:a('<g stroke="#4c8a2b" stroke-width="3" stroke-linecap="round"><path d="M8 37 12 12M16 37 18 7M24 37 22 14M32 37 35 9M40 37 38 15M48 37 52 10M56 37 54 17"/></g>'),
+ trees:a('<rect x="20" y="22" width="5" height="16" fill="#7a5230"/><circle cx="22" cy="16" r="12" fill="#3f7d2c"/><circle cx="46" cy="30" r="8" fill="#5c9a3a"/><circle cx="54" cy="31" r="6" fill="#4c8a2b"/>'),
+ fruit:a('<circle cx="24" cy="24" r="10" fill="#d1782c"/><circle cx="40" cy="26" r="9" fill="#b85a22"/><path d="M30 14q6-10 14-6-6 6-14 6z" fill="#4c8a2b"/><circle cx="52" cy="32" r="3" fill="#6b4a2a"/><circle cx="12" cy="33" r="3" fill="#6b4a2a"/>'),
+ water:a('<rect y="24" width="64" height="16" fill="#8cc3e0"/><ellipse cx="20" cy="25" rx="10" ry="4" fill="#3f8a3a"/><ellipse cx="44" cy="27" rx="9" ry="3.5" fill="#4c9a3f"/><circle cx="44" cy="22" r="3" fill="#f4c2d9"/><path d="M8 18 10 6M14 18 12 8" stroke="#4c8a2b" stroke-width="2"/>'),
+ insects:a('<g stroke="#333" stroke-width="2"><path d="M22 14 14 8M22 26 14 32M32 12 32 6M42 14 50 8M42 26 50 32M32 28 32 34"/></g><ellipse cx="32" cy="20" rx="12" ry="9" fill="#5b7a2b"/><circle cx="18" cy="20" r="5" fill="#333"/><path d="M32 11v18" stroke="#2c3d14" stroke-width="1.5"/>'),
+ elephant:a('<ellipse cx="36" cy="20" rx="17" ry="11" fill="#8d8f93"/><rect x="24" y="26" width="6" height="11" fill="#8d8f93"/><rect x="40" y="26" width="6" height="11" fill="#8d8f93"/><circle cx="17" cy="17" r="8" fill="#8d8f93"/><path d="M11 20q-4 8 0 15" stroke="#8d8f93" stroke-width="4" fill="none"/><ellipse cx="22" cy="16" rx="5" ry="7" fill="#7a7c80"/><path d="M14 22l-5 2" stroke="#fff" stroke-width="2"/>'),
+ warthog:a('<ellipse cx="36" cy="22" rx="15" ry="9" fill="#7b5a44"/><rect x="26" y="28" width="4" height="9" fill="#7b5a44"/><rect x="42" y="28" width="4" height="9" fill="#7b5a44"/><ellipse cx="17" cy="23" rx="8" ry="6" fill="#6a4b37"/><path d="M12 25q-3-5 1-8M16 26q-2-5 2-8" stroke="#fff" stroke-width="2" fill="none"/><path d="M36 13l2-5 2 5" fill="#4a3426"/>'),
+ impala:a('<ellipse cx="36" cy="22" rx="13" ry="7" fill="#c48a4f"/><path d="M26 27v10M30 27v10M42 27v10M46 27v10" stroke="#8a5a2e" stroke-width="2"/><path d="M24 19 18 10" stroke="#c48a4f" stroke-width="5"/><ellipse cx="16" cy="10" rx="5" ry="3.5" fill="#c48a4f"/><path d="M15 7q-4-6 1-7M18 7q-1-6 4-6" stroke="#3a2a1a" stroke-width="1.8" fill="none"/><path d="M26 24h20" stroke="#fff" stroke-width="2"/>'),
+ zebra:a('<ellipse cx="36" cy="21" rx="15" ry="8" fill="#fff" stroke="#222"/><path d="M28 13v16M33 13v16M38 13v16M43 13v16" stroke="#222" stroke-width="2.5"/><path d="M26 28v9M30 28v9M42 28v9M46 28v9" stroke="#222" stroke-width="3"/><path d="M23 18 16 9" stroke="#222" stroke-width="6"/><ellipse cx="14" cy="10" rx="6" ry="4" fill="#fff" stroke="#222"/>'),
+ buffalo:a('<ellipse cx="36" cy="22" rx="16" ry="10" fill="#3b3330"/><rect x="25" y="28" width="5" height="9" fill="#3b3330"/><rect x="42" y="28" width="5" height="9" fill="#3b3330"/><circle cx="17" cy="22" r="7" fill="#2f2826"/><path d="M8 13q9 4 9 0q0 4 9 0" stroke="#bfb6a8" stroke-width="3" fill="none"/>'),
+ waterbuck:a('<ellipse cx="36" cy="22" rx="14" ry="8" fill="#8a7d6b"/><path d="M27 28v9M31 28v9M42 28v9M46 28v9" stroke="#5e5446" stroke-width="2.5"/><path d="M24 19 18 10" stroke="#8a7d6b" stroke-width="5"/><ellipse cx="16" cy="10" rx="5" ry="3.5" fill="#8a7d6b"/><path d="M16 7 10 0M18 7 22 0" stroke="#3a2a1a" stroke-width="1.8"/><circle cx="48" cy="21" r="4.5" fill="none" stroke="#fff" stroke-width="2"/>'),
+ baboon:a('<ellipse cx="34" cy="26" rx="10" ry="11" fill="#9c8a62"/><circle cx="32" cy="11" r="7" fill="#9c8a62"/><ellipse cx="28" cy="13" rx="4" ry="3" fill="#c9a98a"/><path d="M44 30q12-2 10-14" stroke="#9c8a62" stroke-width="3" fill="none"/><path d="M26 34v4M40 34v4" stroke="#6b5c40" stroke-width="3"/>'),
+ shrew:a('<ellipse cx="34" cy="26" rx="12" ry="7" fill="#7e756c"/><path d="M22 25 10 23 22 21z" fill="#7e756c"/><circle cx="19" cy="23" r="1.4" fill="#111"/><circle cx="26" cy="19" r="3" fill="#958b80"/><path d="M46 27q10 2 14-4" stroke="#7e756c" stroke-width="2" fill="none"/>'),
+ fish:a('<ellipse cx="30" cy="20" rx="17" ry="9" fill="#5f8fb0"/><path d="M46 20l12-9v18z" fill="#4a7896"/><circle cx="20" cy="18" r="2" fill="#111"/><path d="M28 12q4 8 0 16" stroke="#3c6884" stroke-width="1.5" fill="none"/>'),
+ serval:a('<ellipse cx="36" cy="22" rx="14" ry="7" fill="#d9a441"/><path d="M27 27v10M31 27v10M42 27v10M46 27v10" stroke="#b8862f" stroke-width="2.5"/><circle cx="18" cy="17" r="6" fill="#d9a441"/><path d="M13 13l1-8 4 6M19 11l3-7 2 8" fill="#d9a441"/><g fill="#3a2a1a"><circle cx="30" cy="20" r="1.6"/><circle cx="36" cy="24" r="1.6"/><circle cx="41" cy="19" r="1.6"/><circle cx="46" cy="23" r="1.6"/></g><path d="M50 22q8 0 8 9" stroke="#d9a441" stroke-width="2.5" fill="none"/>'),
+ eagle:a('<path d="M4 18q14-10 26 2 12-12 30-2-12 2-22 8H26Q14 20 4 18z" fill="#6b3f22"/><ellipse cx="32" cy="24" rx="6" ry="9" fill="#6b3f22"/><circle cx="32" cy="12" r="5.5" fill="#fff" stroke="#999"/><path d="M33 13l4 2-4 1" fill="#e2b13c"/>'),
+ croc:a('<path d="M4 22q10-6 22-4l26 1q8 1 10 4-8 2-10 4l-26 1Q12 30 4 26z" fill="#4f6b2f"/><path d="M6 25h18" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 2"/><circle cx="20" cy="19" r="1.6" fill="#111"/><path d="M26 18l3-3 3 3 3-3 3 3 3-3 3 3" stroke="#3a5222" stroke-width="1.5" fill="none"/>'),
+ lion:a('<ellipse cx="40" cy="24" rx="14" ry="8" fill="#d4a24e"/><path d="M32 29v8M36 29v8M46 29v8M50 29v8" stroke="#b07e31" stroke-width="2.5"/><circle cx="20" cy="18" r="11" fill="#8a5a22"/><circle cx="20" cy="18" r="7" fill="#d4a24e"/><circle cx="18" cy="16" r="1.2" fill="#111"/><circle cx="23" cy="16" r="1.2" fill="#111"/><path d="M54 24q6 2 6 9" stroke="#d4a24e" stroke-width="2" fill="none"/>')};
+const ALT={grass:'drawing of tall grass',trees:'drawing of a tree and a shrub',fruit:'drawing of round fruits and seeds',water:'drawing of lily pads on water',insects:'drawing of a beetle',elephant:'drawing of an elephant',warthog:'drawing of a warthog with tusks',impala:'drawing of an impala with curved horns',zebra:'drawing of a striped zebra',buffalo:'drawing of a buffalo with wide horns',waterbuck:'drawing of a waterbuck with a white ring on its rump',baboon:'drawing of a sitting baboon',shrew:'drawing of a small shrew with a long nose',fish:'drawing of a fish',serval:'drawing of a spotted serval cat',eagle:'drawing of a fish eagle with a white head',croc:'drawing of a crocodile',lion:'drawing of a lion with a mane'};
+const pic=id=>ICONS[id].replace('%ALT%',ALT[id]);
+
+/* ================= Helpers and state ================= */
+const $=s=>document.querySelector(s);
+const O=Object.fromEntries(ORGS.map(o=>[o.id,o]));
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eats=(eater,food)=>!!O[eater]&&O[eater].eats.includes(food);
+const reach=(id,k)=>k===0||ORGS.some(o=>o.eats.includes(id)&&reach(o.id,k-1));
+const fmt=n=>Number(n).toLocaleString('en-US');
+const ADV=/[?&]advanced=1\b/.test(location.search)||/advanced/.test(location.hash);
+const KEY='lesson15-food-web-builder';
+const blank=()=>({view:'start',sort:{},sortDone:false,sortTries:0,chain:[null,null,null,null],chainDone:false,pyr:['','','',''],pyrDone:false,q4:{pick:'',why:''},
+ web:{nodes:[],arrows:[]},webDone:false,dist:{},distDone:false,grazer:{pick:'',why:''}});
+let S=blank();
+try{const raw=localStorage.getItem(KEY);if(raw)S={...blank(),...JSON.parse(raw)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const say=t=>{const l=$('#live');l.textContent='';setTimeout(()=>l.textContent=t,30)};
+let sel=null;   // selected card id for click/keyboard placing
+let webSel=null;// selected food for arrow drawing
+let curDist=null;
+
+const STATIONS=[['s1','1 Sort the cards'],['s2','2 Chain & pyramid'],['s3','3 Food web'],['s4','4 Disturbance']];
+const doneOf=v=>({s1:S.sortDone,s2:S.chainDone&&S.pyrDone,s3:S.webDone,s4:S.distDone}[v]);
+const unlocked=v=>v==='start'||v==='s1'||(v==='s2'&&S.sortDone)||(v==='s3'&&doneOf('s2'))||(v==='s4'&&S.webDone)||(v==='finish'&&S.distDone);
+function go(v){if(!unlocked(v))return;S.view=v;sel=null;webSel=null;save();render();window.scrollTo(0,0);const h=$('#app h2,#app h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+function renderProg(){
+ $('#prog').innerHTML=STATIONS.map(([v,l])=>`<button type="button" data-go="${v}" class="${doneOf(v)?'done':''} ${S.view===v?'cur':''}" ${unlocked(v)?'':'disabled'} aria-current="${S.view===v?'step':'false'}">${doneOf(v)?'✓ ':''}${l}</button>`).join('');
+}
+$('#prog').addEventListener('click',e=>{const v=e.target.closest('[data-go]')?.dataset.go;if(v)go(v)});
+const resetBtn=$('#reset');
+resetBtn.addEventListener('click',()=>{if(resetBtn.dataset.sure){S=blank();save();delete resetBtn.dataset.sure;resetBtn.textContent='Start over';render();return}
+ resetBtn.dataset.sure=1;resetBtn.textContent='Click again to erase everything';setTimeout(()=>{delete resetBtn.dataset.sure;resetBtn.textContent='Start over'},5000)});
+
+const cardHTML=(id,extra='')=>{const o=O[id];return `<button type="button" class="card ${extra}" data-card="${id}" draggable="true" aria-pressed="${sel===id}"><span>${pic(id)}</span><span><b>${esc(o.name)}</b><small>${esc(o.desc)}</small></span></button>`};
+
+/* Generic pick-and-place: drag, click card then target, or Enter/Space on each. */
+function wirePlace(root,onPlace){
+ root.addEventListener('click',e=>{
+  const c=e.target.closest('[data-card]');const t=e.target.closest('[data-target]');
+  if(c&&!t){sel=sel===c.dataset.card?null:c.dataset.card;root.querySelectorAll('[data-card]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.card===sel));if(sel)say(O[sel].name+' picked up. Now choose where to put it.');return}
+  if(c&&t&&!sel){sel=c.dataset.card;root.querySelectorAll('[data-card]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.card===sel));say(O[sel].name+' picked up. Now choose where to put it.');return}
+  if(t&&sel){const id=sel;sel=null;onPlace(id,t.dataset.target)}});
+ root.addEventListener('dragstart',e=>{const c=e.target.closest('[data-card]');if(!c)return;e.dataTransfer.setData('text/plain',c.dataset.card);e.dataTransfer.effectAllowed='move'});
+ root.addEventListener('dragover',e=>{const t=e.target.closest('[data-target]');if(t&&!t.disabled){e.preventDefault();t.classList.add('over')}});
+ root.addEventListener('dragleave',e=>{const t=e.target.closest('[data-target]');if(t)t.classList.remove('over')});
+ root.addEventListener('drop',e=>{const t=e.target.closest('[data-target]');if(!t)return;e.preventDefault();t.classList.remove('over');const id=e.dataTransfer.getData('text/plain');if(O[id]){sel=null;onPlace(id,t.dataset.target)}});
+ // touch drag (Chromebook touchscreens): long press not needed, drag the card itself
+ let tid=null,ghost=null;
+ root.addEventListener('pointerdown',e=>{const c=e.target.closest('[data-card]');if(!c||e.pointerType==='mouse')return;tid={id:c.dataset.card,x:e.clientX,y:e.clientY,moved:false}});
+ root.addEventListener('pointermove',e=>{if(!tid)return;if(!tid.moved&&Math.hypot(e.clientX-tid.x,e.clientY-tid.y)<12)return;tid.moved=true;
+  if(!ghost){ghost=document.createElement('div');ghost.textContent=O[tid.id].name;ghost.style.cssText='position:fixed;z-index:9;pointer-events:none;background:#ffd36b;padding:6px 10px;border-radius:8px;font-weight:700'; document.body.append(ghost)}
+  ghost.style.left=e.clientX+8+'px';ghost.style.top=e.clientY+8+'px'});
+ root.addEventListener('pointerup',e=>{if(!tid)return;const t0=tid;tid=null;if(ghost){ghost.remove();ghost=null}if(!t0.moved)return;
+  const el=document.elementFromPoint(e.clientX,e.clientY);const t=el&&el.closest('[data-target]');if(t&&root.contains(t)&&!t.disabled){sel=null;onPlace(t0.id,t.dataset.target)}});
+ root.addEventListener('pointercancel',()=>{tid=null;if(ghost){ghost.remove();ghost=null}});
+}
+
+/* ================= Screens ================= */
+function vStart(){
+ return `<section class="panel"><h1>Gorongosa food web builder</h1>
+ <p class="tip"><b>Driving question:</b> ${esc(TEXT.question)}</p>
+ <h3 class="mt">Learning targets</h3><ul class="targets">${TEXT.targets.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+ <h3 style="margin-top:14px">Your progress</h3>
+ <div class="row">${STATIONS.map(([v,l])=>`<span class="tip" style="padding:4px 10px">${doneOf(v)?'✓ done':'○ to do'} · ${esc(l)}</span>`).join('')}</div>
+ <p>Write your answers in your Google Doc as you go. Your progress here saves on this computer.${ADV?' <b>Challenge questions are on.</b>':''}</p>
+ <div class="row" style="margin-top:10px"><button type="button" data-go2="${['s1','s2','s3','s4','finish'].find(v=>unlocked(v)&&!doneOf(v))||'finish'}">${S.sortDone?'Continue':'Start Station 1'}</button></div></section>`;
+}
+function vS1(){
+ const where=id=>S.sort[id]||'deck';
+ const fb=S.sortFeedback||{};
+ const cardIn=bin=>ORGS.filter(o=>where(o.id)===bin).map(o=>{const st=fb[o.id];return cardHTML(o.id,st==='wrong'?'wrong':st==='right'?'right':'').replace('</button>',st==='wrong'?`<span class="hint">${esc(hintSort(o))}</span></button>`:'</button>')}).join('');
+ const left=ORGS.filter(o=>where(o.id)==='deck').length;
+ return `<section class="panel"><h2>Station 1 · Sort the cards</h2>
+ <p>Drag each card into <b>Producers</b> or <b>Consumers</b>. You can also click a card, then click a box (or use Tab and Enter). Press <b>Check</b> when all 18 are sorted.</p>
+ <div id="s1">
+  <div class="deck" aria-label="Cards to sort">${cardIn('deck')||'<p class="tip">All cards sorted. Press Check.</p>'}</div>
+  <div class="bins">
+   <div class="bin" role="button" tabindex="0" data-target="p" aria-label="Producers box"><h3><span>Producers</span><span class="arrowtxt">${ORGS.filter(o=>where(o.id)==='p').length} cards</span></h3><div class="deck">${cardIn('p')}</div></div>
+   <div class="bin" role="button" tabindex="0" data-target="c" aria-label="Consumers box"><h3><span>Consumers</span><span class="arrowtxt">${ORGS.filter(o=>where(o.id)==='c').length} cards</span></h3><div class="deck">${cardIn('c')}</div></div>
+  </div>
+  <div class="row" style="margin-top:10px"><button type="button" id="check1" ${left?'disabled':''}>Check</button><span class="msg ${S.sortDone?'ok':''}" id="m1">${S.sortDone?'All 18 cards are sorted correctly!':left?left+' cards left to sort.':''}</span>
+  ${S.sortDone?'<button type="button" data-go2="s2">Go to Station 2</button>':''}</div>
+ </div></section>`;
+}
+const hintSort=o=>o.type==='p'?'Hint: does this organism eat anything, or does it make its own food from sunlight?':'Hint: read the card. It eats other living things, so where does its energy come from?';
+function wireS1(){
+ const root=$('#s1');
+ wirePlace(root,(id,bin)=>{S.sort[id]=bin;if(S.sortFeedback)delete S.sortFeedback[id];save();render();const c=document.querySelector(`[data-target="${bin}"]`);c&&c.focus();say(O[id].name+' placed in '+(bin==='p'?'Producers':'Consumers')+'.')});
+ root.addEventListener('keydown',e=>{const t=e.target.closest('[data-target]');if(t&&(e.key==='Enter'||e.key===' ')&&e.target===t){e.preventDefault();t.click()}});
+ $('#check1')?.addEventListener('click',()=>{
+  S.sortTries++;S.sortFeedback={};let wrong=0;
+  ORGS.forEach(o=>{const ok=S.sort[o.id]===o.type;S.sortFeedback[o.id]=ok?'right':'wrong';if(!ok)wrong++});
+  S.sortDone=!wrong;save();render();
+  if(wrong){$('#m1').textContent=`${wrong} card${wrong>1?'s are':' is'} in the wrong box. Read the hints, move ${wrong>1?'them':'it'}, and check again.`;$('#m1').className='msg bad';document.querySelectorAll('.card.wrong').forEach(c=>c.classList.add('wiggle'));say($('#m1').textContent)}
+  else say('All 18 cards are sorted correctly!')});
+}
+
+function vS2(){
+ const ch=S.chain;const pool=ORGS.filter(o=>!ch.includes(o.id));
+ const nextSlot=ch.findIndex(x=>!x);
+ const slots=SLOT_NAMES.map((n,i)=>`<button type="button" class="slot ${ch[i]?'filled':''}" data-target="${i}" ${i>0&&!ch[i-1]&&!ch[i]?'disabled':''} aria-label="${n} slot${ch[i]?': '+esc(O[ch[i]].name):', empty'}"><span class="lab">${i+1}. ${n}</span>${ch[i]?`<b>${esc(O[ch[i]].name)}</b><br><span class="arrowtxt">${i<3&&ch[i+1]?'energy flows to → '+esc(O[ch[i+1]].name):''}</span>`:`<span class="arrowtxt">${i===nextSlot?'Put a card here':'Fill the slot before this one first'}</span>`}</button>`).join('');
+ const pyr=ch.every(Boolean)?`<div class="panel" style="margin-top:12px"><h3>Energy pyramid</h3>
+  <p>The producers in your chain capture <b>3,500,000 kcal</b> of energy from the sun. Type how much energy reaches each level.</p>
+  <form id="pyrForm">${SLOT_NAMES.map((n,i)=>`<div class="pyrin"><label for="py${i}">${n}: ${esc(O[ch[i]].name)}</label><input id="py${i}" inputmode="numeric" autocomplete="off" value="${esc(S.pyr[i])}" placeholder="kcal"><span class="msg" id="pm${i}"></span></div>`).join('')}
+  <div class="row"><button type="submit">Check pyramid</button><span class="msg" id="pmsg"></span></div></form>
+  <div class="pyr" id="pyrDraw" aria-hidden="true"></div></div>`:'';
+ const adv=ADV&&S.chainDone?`<div class="panel" style="margin-top:12px"><h3>Challenge: a quaternary consumer</h3>
+  <p>Can you add a fifth link to your chain: something that eats your ${esc(O[ch[3]].name.toLowerCase())}?</p>
+  <div class="row"><select id="q4pick" style="width:auto"><option value="">Choose…</option>${ORGS.filter(o=>o.type==='c'&&!ch.includes(o.id)).map(o=>`<option value="${o.id}" ${S.q4.pick===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}<option value="none" ${S.q4.pick==='none'?'selected':''}>Nothing in this card set eats it</option></select><button type="button" class="ghost" id="q4go">Check</button></div>
+  <p class="msg" id="q4msg"></p>
+  <div id="q4why" class="${S.q4.pick==='none'?'':'hidden'}"><label for="q4t">Why are quaternary consumers so rare? Use the energy numbers.</label><input id="q4t" value="${esc(S.q4.why)}"></div></div>`:'';
+ return `<section class="panel"><h2>Station 2 · Food chain and energy pyramid</h2>
+ <p>Build a food chain with four links. Start with a producer, then add what eats it, and so on. Drag a card into the next slot, or click a card and then the slot.</p>
+ <div id="s2"><div class="chain">${slots}</div>
+ <div class="row" style="margin:8px 0"><span class="msg" id="m2"></span>${ch.some(Boolean)?'<button type="button" class="ghost small" id="undo2">Remove last card</button>':''}</div>
+ ${S.chainDone?'':`<h3>Cards</h3><div class="deck">${pool.map(o=>cardHTML(o.id)).join('')}</div>`}</div>
+ ${pyr}${adv}
+ ${S.chainDone&&S.pyrDone?'<div class="row" style="margin-top:12px"><span class="msg ok">Chain and pyramid complete!</span><button type="button" data-go2="s3">Go to Station 3</button></div>':''}
+ </section>`;
+}
+function chainCheck(id,i){
+ const ch=S.chain,o=O[id];
+ if(i===0){if(o.type!=='p')return `${o.name} is not a producer. A food chain starts with an organism that makes its own food.`;
+  if(!reach(id,3))return `${o.name} is a producer, but no four-link chain in this card set can start from it. Try a different producer.`;return ''}
+ const food=O[ch[i-1]];
+ if(o.type==='p')return `${o.name} is a producer. Producers do not eat other organisms.`;
+ if(!eats(id,food.id))return `${o.name} does not eat ${food.name.toLowerCase()}. Its card says: “${o.desc}”`;
+ if(i<3&&!reach(id,3-i))return `${o.name} does eat ${food.name.toLowerCase()}, but nothing in this card set can finish the chain after it. Try a different card.`;
+ return '';
+}
+function wireS2(){
+ const root=$('#s2');
+ wirePlace(root,(id,slot)=>{const i=+slot;
+  if(i>0&&!S.chain[i-1]){msg2('Fill the slots in order, starting with the producer.');return}
+  const err=chainCheck(id,i);if(err){msg2('Not quite. '+err);render();msg2('Not quite. '+err);return}
+  S.chain[i]=id;for(let k=i+1;k<4;k++)S.chain[k]=null;S.chainDone=S.chain.every(Boolean);if(!S.chainDone){S.pyrDone=false}
+  save();render();msg2(S.chainDone?'That is a real food chain!':`${O[id].name} works. Now fill the ${SLOT_NAMES[i+1].toLowerCase()} slot.`,true);
+  const nx=document.querySelector(`.slot[data-target="${Math.min(i+1,3)}"]`);nx&&nx.focus()});
+ $('#undo2')?.addEventListener('click',()=>{const k=S.chain.map(Boolean).lastIndexOf(true);if(k>=0)S.chain[k]=null;S.chainDone=false;S.pyrDone=false;save();render()});
+ const f=$('#pyrForm');
+ if(f){drawPyr();f.addEventListener('submit',e=>{e.preventDefault();let ok=0;
+  for(let i=0;i<4;i++){const raw=$('#py'+i).value;S.pyr[i]=raw;const v=Number(String(raw).replace(/[,\s]/g,''));const m=$('#pm'+i);
+   if(v===PYR[i]){m.textContent='✓ correct';m.className='msg ok';ok++}
+   else{m.className='msg bad';m.textContent=i===0?'✗ Start with the energy the producers capture.':`✗ Only about 10% passes up a level. What is 10% of ${fmt(PYR[i-1])}?`}}
+  S.pyrDone=ok===4;save();drawPyr();
+  $('#pmsg').textContent=S.pyrDone?'All four levels are right. About 90% of the energy at each level is used for life processes or lost as heat.':`${ok} of 4 correct.`;$('#pmsg').className='msg '+(S.pyrDone?'ok':'bad');say($('#pmsg').textContent);
+  if(S.pyrDone)render()})}
+ $('#q4go')?.addEventListener('click',()=>{const p=$('#q4pick').value;S.q4.pick=p;save();const m=$('#q4msg');
+  if(!p){m.textContent='Choose an answer first.';m.className='msg bad';return}
+  if(p==='none'){m.textContent=`Right. Nothing in this card set eats the ${O[S.chain[3]].name.toLowerCase()}. A fifth level would get only about 350 kcal.`;m.className='msg ok';$('#q4why').classList.remove('hidden')}
+  else{m.textContent=`${O[p].name} does not eat ${O[S.chain[3]].name.toLowerCase()}. Its card says: “${O[p].desc}” Try again.`;m.className='msg bad';$('#q4why').classList.add('hidden')}});
+ $('#q4t')?.addEventListener('input',e=>{S.q4.why=e.target.value;save()});
+}
+function msg2(t,ok){const m=$('#m2');if(m){m.textContent=t;m.className='msg '+(ok?'ok':'bad')}say(t)}
+function drawPyr(){const d=$('#pyrDraw');if(!d)return;const w=[100,78,56,34];
+ d.innerHTML=[3,2,1,0].map(i=>`<div style="width:${w[i]}%">${esc(O[S.chain[i]].name)} · ${S.pyr[i]&&Number(String(S.pyr[i]).replace(/[,\s]/g,''))===PYR[i]?fmt(PYR[i])+' kcal':'?'}</div>`).join('')}
+
+/* ---------- Station 3: food web ---------- */
+function ensureWeb(){const W=S.web;S.chain.forEach(id=>{if(id&&!W.nodes.includes(id))W.nodes.push(id)});
+ for(let i=0;i<3;i++){const a=[S.chain[i],S.chain[i+1]];if(a[0]&&a[1]&&!W.arrows.some(x=>x[0]===a[0]&&x[1]===a[1]))W.arrows.push(a)}}
+function webCounts(){const W=S.web;const inn={},out={};W.nodes.forEach(n=>{inn[n]=0;out[n]=0});W.arrows.forEach(([f,t])=>{out[f]++;inn[t]++});return{inn,out}}
+function webNeeds(){const W=S.web;const extraP=W.nodes.filter(n=>O[n].type==='p'&&!S.chain.includes(n)).length,extraA=W.nodes.filter(n=>O[n].type==='c'&&!S.chain.includes(n)).length;
+ const {inn,out}=webCounts();const lonely=W.nodes.filter(n=>inn[n]+out[n]===0);return{extraP,extraA,lonely,ok:extraP>=1&&extraA>=4&&!lonely.length}}
+function boardHTML(mode){// mode: 'edit' | effect object
+ const W=S.web;const {inn,out}=webCounts();const lonely=new Set(webNeeds().lonely);
+ const lines=W.arrows.map(([f,t])=>{const[x1,y1]=POS[f],[x2,y2]=POS[t];const X1=x1*10,Y1=y1*5.2,X2=x2*10,Y2=y2*5.2;const dx=X2-X1,dy=Y2-Y1;const s=Math.min(66/Math.abs(dx||1e-6),27/Math.abs(dy||1e-6));
+  const k1=Math.min(s,.45),k2=Math.min(s+.03,.48);return `<line x1="${X1+dx*k1}" y1="${Y1+dy*k1}" x2="${X2-dx*k2}" y2="${Y2-dy*k2}" stroke="#4a3b22" stroke-width="2.4" marker-end="url(#ah)"/>`}).join('');
+ const nodes=W.nodes.map(n=>{const[x,y]=POS[n];const e=typeof mode==='object'?mode[n]:'';
+  return `<button type="button" class="node ${S.chain.includes(n)?'chainn':''} ${webSel===n?'sel':''} ${mode==='edit'&&lonely.has(n)?'need':''} ${e||''}" data-node="${n}" style="left:${x}%;top:${y}%;${typeof mode==='object'?`transition-delay:${LEVEL_OF[n]*0.5}s`:''}" aria-pressed="${webSel===n}" aria-label="${esc(O[n].name)}, eats ${inn[n]}, eaten by ${out[n]}${e?', '+EFF_LABEL[e]:''}">${esc(O[n].name)}${e?`<span class="eff">${EFF_LABEL[e]}</span>`:`<span class="ct">in ${inn[n]} · out ${out[n]}</span>`}</button>`}).join('');
+ return `<div class="webwrap" id="board"><svg class="lines" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a3b22"/></marker></defs>${lines}</svg>${nodes}</div>`;
+}
+function vS3(){
+ ensureWeb();const W=S.web;const nd=webNeeds();const pool=ORGS.filter(o=>!W.nodes.includes(o.id));
+ return `<section class="panel"><h2>Station 3 · Food web</h2>
+ <p>Your chain is on the board. Add <b>at least 1 more plant</b> and <b>at least 4 more animals</b>. To draw an arrow, click the organism that is <b>eaten</b>, then the organism that <b>eats</b> it. Arrows show the direction energy flows.</p>
+ <div class="cols" style="grid-template-columns:minmax(0,3fr) minmax(260px,1fr)">
+  <div>${boardHTML('edit')}<p class="legend">“in” = arrows into it (what it eats) · “out” = arrows out of it (what eats it). Green border = your food chain. Dashed red border = no arrows yet.</p></div>
+  <div>
+   <p class="msg" id="m3" aria-live="polite">${webSel?`Now click what eats ${esc(O[webSel].name.toLowerCase())}.`:''}</p>
+   <h3>Add organisms</h3>
+   <div class="tray">${pool.map(o=>`<button type="button" class="ghost" data-add="${o.id}">+ ${esc(o.name)}</button>`).join('')||'<span class="legend">All organisms added.</span>'}</div>
+   <p class="legend" style="margin-top:8px">Plants added: ${nd.extraP} of 1 · Animals added: ${nd.extraA} of 4${nd.lonely.length?` · Still need arrows: ${nd.lonely.map(n=>esc(O[n].name)).join(', ')}`:''}</p>
+   <h3>Arrows (${W.arrows.length})</h3>
+   <ul class="alist">${W.arrows.map(([f,t],i)=>`<li><span>${esc(O[f].name)} → ${esc(O[t].name)}</span>${S.chain.includes(f)&&S.chain.includes(t)&&S.chain.indexOf(t)===S.chain.indexOf(f)+1?'<span class="legend">chain</span>':`<button type="button" class="ghost small" data-rm="${i}" aria-label="Remove arrow ${esc(O[f].name)} to ${esc(O[t].name)}">Remove</button>`}</li>`).join('')}</ul>
+   ${W.nodes.filter(n=>!S.chain.includes(n)).length?`<details><summary>Take an organism off the board</summary><div class="tray">${W.nodes.filter(n=>!S.chain.includes(n)).map(n=>`<button type="button" class="ghost small" data-del="${n}">− ${esc(O[n].name)}</button>`).join('')}</div></details>`:''}
+  </div></div>
+ <p class="tip" style="margin-top:10px"><b>Take a screenshot</b> of your food web (Ctrl + Show windows key on a Chromebook, or Ctrl + Shift + Show windows to pick an area) and paste it into your Google Doc.</p>
+ <div class="row"><button type="button" id="done3" ${nd.ok?'':'disabled'}>My web is finished</button>${S.webDone?'<span class="msg ok">Web complete!</span><button type="button" data-go2="s4">Go to Station 4</button>':''}</div>
+ </section>`;
+}
+function wireS3(){
+ const sec=$('#app section');
+ sec.querySelector('#board').addEventListener('click',e=>{const b=e.target.closest('[data-node]');if(!b)return;const n=b.dataset.node;
+  if(!webSel){webSel=n;render();msg3(`Now click what eats ${O[n].name.toLowerCase()}. (Click ${O[n].name} again to cancel.)`);focusNode(n);return}
+  if(webSel===n){webSel=null;render();msg3('Cancelled.');focusNode(n);return}
+  const f=webSel;webSel=null;
+  if(S.web.arrows.some(x=>x[0]===f&&x[1]===n)){render();msg3(`There is already an arrow from ${O[f].name} to ${O[n].name}.`,false);focusNode(n);return}
+  if(!eats(n,f)){render();msg3(O[n].type==='p'?`${O[n].name} is a producer, so it does not eat anything. Remember: click the food first, then the eater.`:`${O[n].name} does not eat ${O[f].name.toLowerCase()}. Its card says: “${O[n].desc}” Remember: click the food first, then the eater.`,false);focusNode(n);return}
+  S.web.arrows.push([f,n]);save();render();msg3(`Arrow added: ${O[f].name} → ${O[n].name}.`,true);focusNode(n)});
+ sec.addEventListener('click',e=>{const add=e.target.closest('[data-add]')?.dataset.add,rm=e.target.closest('[data-rm]')?.dataset.rm,del=e.target.closest('[data-del]')?.dataset.del;
+  if(add){S.web.nodes.push(add);save();render();msg3(`${O[add].name} added. Now draw its arrows.`,true);focusNode(add)}
+  if(rm!=null){S.web.arrows.splice(+rm,1);S.webDone=false;save();render();msg3('Arrow removed.',true)}
+  if(del){S.web.nodes=S.web.nodes.filter(x=>x!==del);S.web.arrows=S.web.arrows.filter(([f,t])=>f!==del&&t!==del);S.webDone=false;save();render();msg3(`${O[del].name} removed.`,true)}});
+ $('#done3')?.addEventListener('click',()=>{if(webNeeds().ok){S.webDone=true;save();render();say('Web complete!')}});
+}
+function msg3(t,ok){const m=$('#m3');if(m){m.textContent=t;m.className='msg '+(ok===false?'bad':ok?'ok':'')}}
+function focusNode(n){const b=document.querySelector(`[data-node="${n}"]`);b&&b.focus()}
+
+/* ---------- Station 4: disturbance ---------- */
+function vS4(){
+ const d=curDist&&DIST.find(x=>x.id===curDist);const st=d&&(S.dist[d.id]||{pred:['','','',''],revealed:false});
+ const present=lv=>S.web.nodes.filter(n=>LEVEL_OF[n]===lv).map(n=>O[n].name).join(', ')||'none in your web';
+ let body='';
+ if(d){body=`<div class="panel" style="margin-top:12px"><h3>${esc(d.name)}</h3><p>${esc(d.text)}</p>
+  ${st.revealed?`${boardHTML(Object.fromEntries(S.web.nodes.map(n=>[n,d.eff[n]])))}
+   <p class="legend">▲ more = glows · ▼ fewer = faded and dashed · ◆ mixed = double border (goes up and down, or depends on time) · — little change</p>
+   <div class="expl">${LEVELS.map((l,i)=>`<div><b>${esc(l)}</b><br><span class="legend">Your prediction: ${esc(st.pred[i])}</span><br>${esc(d.expl[i])}</div>`).join('')}</div>`
+  :`<p><b>Before you see what happens, predict.</b> Write one line for each trophic level in your web.</p>
+   <form id="predForm" class="preds">${LEVELS.map((l,i)=>`<div><label for="pr${i}">${esc(l)}<br><span class="legend" style="font-weight:400">${esc(present(i))}</span></label><input id="pr${i}" value="${esc(st.pred[i])}" placeholder="I predict…"></div>`).join('')}
+   <div><span></span><span class="row"><button type="submit">Reveal what happens</button><span class="msg bad" id="m4"></span></span></div></form>`}</div>`}
+ const adv=ADV&&S.distDone?`<div class="panel" style="margin-top:12px"><h3>Challenge: which disturbance helps grazers?</h3>
+  <div class="row"><select id="gzp" style="width:auto"><option value="">Choose…</option>${DIST.map(x=>`<option value="${x.id}" ${S.grazer.pick===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button type="button" class="ghost" id="gzgo">Check</button></div>
+  <p class="msg" id="gzm"></p><label for="gzt">Explain why in one sentence.</label><input id="gzt" value="${esc(S.grazer.why)}"></div>`:'';
+ return `<section class="panel"><h2>Station 4 · Disturbance</h2>
+ <p>Pick a disturbance card. Predict what happens at each trophic level, then watch the effects ripple through your web. Do at least one card; try all three if you have time.</p>
+ <div class="dcards">${DIST.map(x=>`<button type="button" class="dcard" data-dist="${x.id}" aria-pressed="${curDist===x.id}"><b>${esc(x.name)}</b>${esc(x.text)}${S.dist[x.id]?.revealed?'<br><span class="done">✓ predicted and revealed</span>':''}</button>`).join('')}</div>
+ ${body}${adv}
+ ${S.distDone?'<div class="row" style="margin-top:12px"><button type="button" data-go2="finish">Finish</button></div>':''}</section>`;
+}
+function wireS4(){
+ document.querySelectorAll('[data-dist]').forEach(b=>b.addEventListener('click',()=>{curDist=b.dataset.dist;render();$('#app .panel .panel h3')?.scrollIntoView({block:'start',behavior:'smooth'})}));
+ const f=$('#predForm');
+ if(f){f.addEventListener('input',()=>{S.dist[curDist]={pred:[0,1,2,3].map(i=>$('#pr'+i).value),revealed:false};save()});
+  f.addEventListener('submit',e=>{e.preventDefault();const p=[0,1,2,3].map(i=>$('#pr'+i).value.trim());
+   if(p.some(x=>!x)){$('#m4').textContent='Write a prediction for every level first.';return}
+   S.dist[curDist]={pred:p,revealed:true};S.distDone=true;save();
+   // render the board in its "before" look, then apply effects so the change animates level by level
+   const d=DIST.find(x=>x.id===curDist);render();
+   document.querySelectorAll('#board .node').forEach(n=>{const k=d.eff[n.dataset.node];n.classList.remove(k)});
+   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#board .node').forEach(n=>n.classList.add(d.eff[n.dataset.node]))));
+   say(`${d.name}: effects revealed. Read the explanation for each level.`)})}
+ $('#gzgo')?.addEventListener('click',()=>{const p=$('#gzp').value;S.grazer.pick=p;save();const m=$('#gzm');
+  if(p==='fire'){m.textContent='Yes. Fire clears old grass, returns nutrients to the soil and keeps shrubs out, so fresh grass grows for grazers.';m.className='msg ok'}
+  else if(p==='poach'){m.textContent='Not quite. Poaching leaves more plants, but it kills the grazers themselves. Which card gives grazers more fresh grass?';m.className='msg bad'}
+  else if(p==='drought'){m.textContent='Not quite. A drought takes away the green plants grazers need. Look at what happens to the grass in each card.';m.className='msg bad'}
+  else{m.textContent='Choose an answer first.';m.className='msg bad'}});
+ $('#gzt')?.addEventListener('input',e=>{S.grazer.why=e.target.value;save()});
+}
+
+/* ---------- Finish ---------- */
+function resultsText(){
+ const L=[];const c=S.chain;
+ L.push('Lesson 15 Food Web Builder – my results');L.push('Date: '+new Date().toLocaleDateString('en-US'));L.push('');
+ L.push(`Station 1: sorted all 18 cards correctly (${S.sortTries} ${S.sortTries===1?'try':'tries'}).`);L.push('');
+ L.push('Station 2 food chain: '+c.map(id=>id?O[id].name:'?').join(' → '));
+ L.push('Energy pyramid:');SLOT_NAMES.forEach((n,i)=>L.push(`  ${n} (${c[i]?O[c[i]].name:'?'}): ${S.pyr[i]?(isNaN(Number(String(S.pyr[i]).replace(/[,\s]/g,'')))?S.pyr[i]:fmt(Number(String(S.pyr[i]).replace(/[,\s]/g,'')))):'–'} kcal`));
+ if(ADV&&S.q4.pick)L.push(`Challenge, quaternary consumer: ${S.q4.pick==='none'?'none in this card set':O[S.q4.pick]?.name}. Why: ${S.q4.why||'–'}`);
+ L.push('');L.push(`Station 3 food web: ${S.web.nodes.length} organisms, ${S.web.arrows.length} arrows`);
+ L.push('  Organisms: '+S.web.nodes.map(n=>O[n].name).join(', '));
+ L.push('  Arrows (food → eater): '+S.web.arrows.map(([f,t])=>`${O[f].name} → ${O[t].name}`).join('; '));
+ L.push('');L.push('Station 4 disturbance predictions:');
+ DIST.forEach(d=>{const s=S.dist[d.id];if(!s?.revealed)return;L.push(`  ${d.name}:`);LEVELS.forEach((l,i)=>L.push(`    ${l}: ${s.pred[i]}`))});
+ if(ADV&&S.grazer.pick)L.push(`Challenge, disturbance that helps grazers: ${DIST.find(x=>x.id===S.grazer.pick)?.name}. Why: ${S.grazer.why||'–'}`);
+ return L.join('\n');
+}
+function vFinish(){
+ return `<section class="panel"><h2>Finished! Here is your summary</h2>
+ <pre class="out" id="out"></pre>
+ <div class="row"><button type="button" id="copy">Copy my results</button><span class="msg" id="cm"></span></div>
+ <textarea id="copyBox" class="hidden" readonly rows="8" aria-label="Your results as text"></textarea>
+ <p class="tip" style="margin-top:12px"><b>Next:</b> ${esc(TEXT.exit)}</p></section>`;
+}
+function wireFinish(){
+ const t=resultsText();$('#out').textContent=t;
+ $('#copy').addEventListener('click',async()=>{const m=$('#cm');
+  try{await navigator.clipboard.writeText(t);m.textContent='Copied! Paste it into your Google Doc (Ctrl + V).';m.className='msg ok'}
+  catch(e){const b=$('#copyBox');b.value=t;b.classList.remove('hidden');b.focus();b.select();m.textContent='Press Ctrl + C to copy the selected text.';m.className='msg'}})
+}
+
+/* ================= Render ================= */
+function render(){
+ if(!unlocked(S.view))S.view='start';
+ renderProg();
+ const v=S.view;const app=$('#app');
+ app.innerHTML=({start:vStart,s1:vS1,s2:vS2,s3:vS3,s4:vS4,finish:vFinish})[v]();
+ app.querySelectorAll('[data-go2]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go2)));
+ ({s1:wireS1,s2:wireS2,s3:wireS3,s4:wireS4,finish:wireFinish})[v]?.();
+}
+render();
+}
+</script>
+</body>
+</html>
