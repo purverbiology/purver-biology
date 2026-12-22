@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 16: Elephant Populations</title>
+<style>
+:root{
+  --ink:#1d2433; --muted:#525c70; --bg:#f6f4ef; --card:#ffffff; --line:#d6d0c2;
+  --accent:#1f5f8b; --accent-bg:#e6f0f7; --ok:#16693a; --ok-bg:#e3f3e8;
+  --bad:#a8231b; --bad-bg:#fcebea; --focus:#ffbf47;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Segoe UI",Roboto,Arial,Helvetica,sans-serif;font-size:17px;line-height:1.45;color:var(--ink);background:var(--bg);overflow-x:hidden}
+h1,h2,h3{line-height:1.2;margin:.2em 0 .5em}
+h1{font-size:1.6rem} h2{font-size:1.4rem} h3{font-size:1.1rem}
+p{margin:.4em 0 .8em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Header and progress */
+header{background:#22313f;color:#fff;padding:8px 18px}
+.head-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:1260px;margin:0 auto}
+.head-row .brand{font-weight:700;font-size:1.05rem;margin-right:auto}
+.badge{background:#ffd76a;color:#3a2a00;border-radius:999px;padding:2px 10px;font-size:.85rem;font-weight:700}
+.btn-ghost{background:transparent;border:2px solid #ffffffaa;color:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+.btn-ghost:hover{background:#ffffff22}
+nav.tabs{max-width:1260px;margin:8px auto 0;display:flex;gap:6px;flex-wrap:wrap}
+nav.tabs button{background:#33475a;color:#fff;border:2px solid transparent;border-radius:8px 8px 0 0;padding:5px 12px;cursor:pointer;font-size:.95rem}
+nav.tabs button[aria-current="step"]{background:var(--bg);color:var(--ink);font-weight:700}
+nav.tabs .tick{font-weight:700}
+.progress-wrap{max-width:1260px;margin:10px auto 0;display:flex;align-items:center;gap:12px;font-size:.92rem}
+.progress{flex:1;height:14px;background:#ffffff33;border-radius:999px;overflow:hidden;max-width:420px}
+.progress > div{height:100%;background:#7fd19b;width:0;transition:width .3s}
+
+main{max-width:1260px;margin:0 auto;padding:14px 18px 40px}
+section.screen{display:none}
+section.screen.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:14px}
+.muted{color:var(--muted)}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer;font-weight:600}
+.btn:hover{filter:brightness(1.1)}
+.btn.secondary{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.nav-row{display:flex;justify-content:space-between;gap:12px;margin-top:8px}
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:900px){.two-col{grid-template-columns:1fr}}
+
+/* Feedback */
+.fb{font-size:.95rem;border-radius:8px;padding:6px 10px;margin-top:6px}
+.fb:empty{display:none}
+.fb.ok{background:var(--ok-bg);color:var(--ok);border-left:5px solid var(--ok)}
+.fb.bad{background:var(--bad-bg);color:var(--bad);border-left:5px solid var(--bad)}
+.fb.info{background:var(--accent-bg);color:#123a55;border-left:5px solid var(--accent)}
+input.ok,select.ok{border-color:var(--ok)!important;background:var(--ok-bg)}
+input.bad,select.bad{border-color:var(--bad)!important;background:var(--bad-bg)}
+input[type=text],input:not([type]),textarea,select{border:2px solid #9aa3b2;border-radius:6px;padding:5px 8px;background:#fff}
+
+/* Start */
+.driving{font-size:1.25rem;font-weight:600;background:var(--accent-bg);border-left:6px solid var(--accent);padding:12px 16px;border-radius:8px}
+.targets li{margin:.3em 0}
+.station-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0}
+@media (max-width:900px){.station-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.station-list button{text-align:left;background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.station-list button:hover{border-color:var(--accent)}
+.station-list .st-status{display:block;font-size:.88rem;margin-top:4px}
+
+/* Station 1 */
+.video-box{position:relative;width:100%;aspect-ratio:16/9;background:#111;border-radius:10px;overflow:hidden}
+.video-box iframe,.video-box video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-missing{color:#fff;display:flex;align-items:center;justify-content:center;height:100%;padding:20px;text-align:center}
+.q-block{margin-bottom:10px}
+.q-block label{font-weight:600;display:block}
+.q-block textarea{width:100%;min-height:58px;resize:vertical}
+.starters{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.starters span{background:#f1ede3;border-radius:999px;padding:2px 10px;font-size:.9rem}
+
+/* Station 2 */
+table.data{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+table.data th,table.data td{border:1px solid var(--line);padding:3px 8px;text-align:right}
+table.data th{background:#efeadf;text-align:center}
+table.data td.yr{font-weight:700;text-align:center}
+table.data td.tot{width:130px}
+table.data td.tot input{width:110px;text-align:right}
+table.data td.st{text-align:left;font-size:.9rem;width:330px}
+table.data tr.row-ok td{background:#f3faf5}
+.st-ok{color:var(--ok);font-weight:600}
+.st-bad{color:var(--bad);font-weight:600}
+.s2-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media (max-width:1000px){.s2-layout{grid-template-columns:1fr}}
+
+/* Station 3 */
+.s3-layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1000px){.s3-layout{grid-template-columns:1fr}}
+.field{margin-bottom:8px}
+.field label{display:block;font-weight:600;font-size:.95rem}
+.field input{width:100%}
+.field-row{display:flex;gap:8px}
+.field-row .field{flex:1}
+.tails{list-style:none;padding:0;margin:0}
+.tails li{border:2px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:6px;background:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}
+.tails li .lt{display:inline-block;width:28px;height:28px;border-radius:6px;background:#e4e0d6;text-align:center;font-weight:800;line-height:28px;margin-right:2px}
+.tails li.ok{border-color:var(--ok);background:var(--ok-bg)}
+.tails li.ok .lt{background:var(--ok);color:#fff}
+.tails li .tstat{margin-left:auto;font-weight:700;font-size:.9rem;white-space:nowrap}
+.tails li .thint{flex-basis:100%;font-size:.88rem;color:var(--muted);margin-top:2px}
+.tails li.ok .thint{display:none}
+.graph-box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px}
+.graph-box svg{width:100%;height:auto;display:block;touch-action:manipulation;cursor:crosshair}
+.pt-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:8px}
+.pt-grid .pt label{display:block;font-weight:700;font-size:.85rem;text-align:center}
+.pt-grid .pt input{width:100%;text-align:right;padding:3px 5px;font-size:.92rem}
+.pt-grid .pt .ps{display:block;text-align:center;font-size:.8rem;min-height:1.1em}
+.png-preview img{max-width:100%;border:1px solid var(--line);margin-top:8px}
+
+/* Station 4 */
+.qcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.qcard .qrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.qcard .qrow label{font-size:.92rem;font-weight:600}
+.qcard .qrow input{width:120px;display:block}
+.qcard .qrow select{display:block}
+.qnum{font-weight:800;color:var(--accent)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;padding:8px;border:2px dashed var(--line);border-radius:10px;background:#fbfaf6}
+.sort-card{background:#fff;border:2px solid #7b8597;border-radius:8px;padding:7px 12px;cursor:grab;touch-action:none;user-select:none;font-weight:600}
+.sort-card[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-bg);box-shadow:0 0 0 3px var(--accent)}
+.sort-card.dragging{opacity:.35}
+.drag-ghost{position:fixed;z-index:1000;pointer-events:none;background:#fff;border:2px solid var(--accent);border-radius:8px;padding:7px 12px;font-weight:600;box-shadow:0 6px 16px #0003}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.bin{border:3px solid #9aa3b2;border-radius:12px;padding:8px 10px;min-height:120px;background:#fff}
+.bin.over{border-color:var(--accent);background:var(--accent-bg)}
+.bin-btn{width:100%;background:#f1ede3;border:2px solid #9aa3b2;border-radius:8px;padding:6px;cursor:pointer;font-weight:700;font-size:1rem}
+.bin-btn:hover{background:#e7e1d2}
+.bin ul{list-style:none;padding:0;margin:8px 0 0}
+.bin li{font-size:.88rem;border-top:1px solid var(--line);padding:5px 0}
+.bin li b{display:block;font-size:.95rem}
+
+/* Finish */
+.summary li{margin:.3em 0}
+#resultsText{width:100%;height:190px;font-family:Consolas,monospace;font-size:.85rem}
+</style>
+</head>
+<body>
+<script>
+/* ===================== TEACHER SETTINGS ===================== */
+/* Paste the phenomenon video link here (YouTube, Google Drive, or an .mp4 link). */
+const VIDEO_URL = "";
+/* Optional: a link to the Exit Check (leave "" to show only a reminder). */
+const EXIT_CHECK_URL = "";
+/* Text alternative for the video, shown under it. Edit to match your video. */
+const VIDEO_DESCRIPTION = "Aerial counts of elephants in Tsavo, Kenya, rose from about 6,800 in 1962 to more than 22,000 in 1973. Five years later, in 1978, fewer than 5,000 were left. Since the late 1980s the number has slowly climbed back.";
+/* ============================================================= */
+</script>
+
+<a class="sr-only" href="#main">Skip to the lesson</a>
+<header>
+  <div class="head-row">
+    <span class="brand">Lesson 16 · Elephant Populations</span>
+    <span class="badge" id="advBadge" hidden>Challenge mode on</span>
+    <button class="btn-ghost" id="startOver" type="button">Start over</button>
+  </div>
+  <nav class="tabs" aria-label="Lesson screens" id="tabs"></nav>
+  <div class="progress-wrap">
+    <div class="progress" role="progressbar" aria-label="Stations complete" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="progBar"><div id="progFill"></div></div>
+    <span id="progText">0 of 4 stations complete</span>
+  </div>
+</header>
+
+<main id="main">
+<!-- ============ START ============ -->
+<section class="screen" id="screen-start" aria-labelledby="h-start">
+  <div class="card">
+    <h1 id="h-start" tabindex="-1">Elephant Populations in Tsavo, Kenya</h1>
+    <p class="driving">The number of elephants in Tsavo, Kenya, rose and fell sharply between 1962 and 2011. What limits how many elephants an ecosystem can hold?</p>
+    <h2>Learning targets</h2>
+    <ul class="targets">
+      <li>I can ask scientific questions about something I observe.</li>
+      <li>I can graph population data and describe the trend over time.</li>
+      <li>I can name limiting factors and explain how each one can make a population smaller.</li>
+    </ul>
+    <h2>Your four stations</h2>
+    <div class="station-list" id="stationList"></div>
+    <p class="muted">Your work saves in this browser as you go. Come back to this page on the same Chromebook and it will still be here.</p>
+    <div class="nav-row"><span></span><button class="btn" type="button" data-go="s1">Begin Station 1 →</button></div>
+  </div>
+</section>
+
+<!-- ============ STATION 1 ============ -->
+<section class="screen" id="screen-s1" aria-labelledby="h-s1">
+  <div class="two-col">
+    <div class="card">
+      <h2 id="h-s1" tabindex="-1">Station 1 · Observe</h2>
+      <p>Watch the video. It starts muted: use the speaker button in the player to turn the sound on.</p>
+      <div class="video-box" id="videoBox"></div>
+      <details style="margin-top:8px"><summary>Read a text description of the video</summary><p id="videoDesc"></p></details>
+    </div>
+    <div class="card">
+      <h3>Write three questions</h3>
+      <p>What do you wonder about? A <b>scientific question</b> is one you could answer by collecting data or evidence.</p>
+      <div class="starters" aria-label="Question starters"><span>Why did…?</span><span>What caused…?</span><span>How does … affect …?</span><span>What would happen if…?</span></div>
+      <div id="qBlocks"></div>
+      <div class="fb" id="s1fb" role="status"></div>
+    </div>
+  </div>
+  <div class="nav-row"><button class="btn secondary" type="button" data-go="start">← Start</button><button class="btn" type="button" data-go="s2">Station 2 →</button></div>
+</section>
+
+<!-- ============ STATION 2 ============ -->
+<section class="screen" id="screen-s2" aria-labelledby="h-s2">
+  <div class="s2-layout">
+    <div class="card">
+      <h2 id="h-s2" tabindex="-1">Station 2 · Total the data</h2>
+      <p>Scientists counted elephants from airplanes in three parts of Tsavo: <b>EN</b>, <b>ES</b> and <b>W</b>. Add the three areas in each row and type the <b>Total</b>. Each total is checked as you type.</p>
+      <table class="data" aria-describedby="s2help">
+        <caption class="sr-only">Tsavo elephant counts by area and year, with a Total column for you to fill in</caption>
+        <thead><tr><th scope="col">Year</th><th scope="col">Tsavo EN</th><th scope="col">Tsavo ES</th><th scope="col">Tsavo W</th><th scope="col">Total</th><th scope="col">Check</th></tr></thead>
+        <tbody id="s2body"></tbody>
+      </table>
+    </div>
+    <div class="card" style="position:sticky;top:8px">
+      <h3>How you're doing</h3>
+      <p id="s2count" role="status" style="font-size:1.2rem;font-weight:700">0 of 16 totals correct</p>
+      <p id="s2help" class="muted">Tip: line up the place values (ones, tens, hundreds, thousands) and carry carefully. You can use a calculator, but check that you typed all three numbers.</p>
+      <p class="muted">Commas are fine: 6,825 and 6825 both work.</p>
+    </div>
+  </div>
+  <div class="nav-row"><button class="btn secondary" type="button" data-go="s1">← Station 1</button><button class="btn" type="button" data-go="s3">Station 3 →</button></div>
+</section>
+
+<!-- ============ STATION 3 ============ -->
+<section class="screen" id="screen-s3" aria-labelledby="h-s3">
+  <div class="s3-layout">
+    <div>
+      <div class="card">
+        <h2 id="h-s3" tabindex="-1">Station 3 · Build the graph</h2>
+        <div class="field"><label for="gTitle">Graph title</label><input id="gTitle" type="text" autocomplete="off"></div>
+        <div class="field"><label for="gX">x-axis label (bottom)</label><input id="gX" type="text" autocomplete="off"></div>
+        <div class="field"><label for="gY">y-axis label (side)</label><input id="gY" type="text" autocomplete="off"></div>
+        <div class="field-row">
+          <div class="field"><label for="gMax">y-axis maximum</label><input id="gMax" type="text" inputmode="numeric" autocomplete="off"></div>
+          <div class="field"><label for="gInt">y-axis interval</label><input id="gInt" type="text" inputmode="numeric" autocomplete="off"></div>
+        </div>
+        <p class="muted" style="font-size:.9rem;margin:0">The y-axis starts at 0. The x-axis is already drawn from 1960 to 2015 with years spaced by their real dates.</p>
+      </div>
+      <div class="card">
+        <h3>TAILS checklist</h3>
+        <ul class="tails" id="tailsList" aria-live="polite"></ul>
+      </div>
+    </div>
+    <div class="card">
+      <p style="margin-top:0"><b>Plot your points:</b> click or tap the graph (the point snaps to the nearest data year), <b>or</b> type each year's total in the boxes below the graph. Click again to move a point.</p>
+      <div class="graph-box"><svg id="graph" viewBox="0 0 800 520" role="img" aria-labelledby="graphDesc"><desc id="graphDesc">Your line graph</desc></svg></div>
+      <div class="pt-grid" id="ptGrid"></div>
+      <div class="fb" id="ptFb" role="status"></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px">
+        <button class="btn" type="button" id="dlPng">Download graph as PNG</button>
+        <span class="muted" id="dlNote" style="font-size:.9rem"></span>
+      </div>
+      <div class="png-preview" id="pngPreview"></div>
+    </div>
+  </div>
+  <div class="nav-row"><button class="btn secondary" type="button" data-go="s2">← Station 2</button><button class="btn" type="button" data-go="s4">Station 4 →</button></div>
+</section>
+
+<!-- ============ STATION 4 ============ -->
+<section class="screen" id="screen-s4" aria-labelledby="h-s4">
+  <div class="two-col">
+    <div class="card">
+      <h2 id="h-s4" tabindex="-1">Station 4 · Read the graph</h2>
+      <p>Use your graph and your totals. Answers are checked when you leave a box or press Enter.</p>
+
+      <div class="qcard"><div><span class="qnum">1.</span> When was the population <b>highest</b>, and how many elephants were there?</div>
+        <div class="qrow"><label>Year<input id="q1y" inputmode="numeric" autocomplete="off"></label><label>Number of elephants<input id="q1v" inputmode="numeric" autocomplete="off"></label></div>
+        <div class="fb" id="q1fb" role="status"></div></div>
+
+      <div class="qcard"><div><span class="qnum">2.</span> When was the population <b>lowest</b>, and how many elephants were there?</div>
+        <div class="qrow"><label>Year<input id="q2y" inputmode="numeric" autocomplete="off"></label><label>Number of elephants<input id="q2v" inputmode="numeric" autocomplete="off"></label></div>
+        <div class="fb" id="q2fb" role="status"></div></div>
+
+      <div class="qcard"><div><span class="qnum">3.</span> Between which two counts was the <b>biggest drop</b>?</div>
+        <div class="qrow"><label>Choose a pair of years<select id="q3"></select></label></div>
+        <div class="fb" id="q3fb" role="status"></div></div>
+
+      <div class="qcard"><div><span class="qnum">4.</span> How many elephants were <b>lost</b> during that biggest drop?</div>
+        <div class="qrow"><label>Number of elephants lost<input id="q4" inputmode="numeric" autocomplete="off"></label></div>
+        <div class="fb" id="q4fb" role="status"></div></div>
+
+      <div id="advBox" hidden>
+        <h3>Challenge questions</h3>
+        <div class="qcard"><div><span class="qnum">C1.</span> What was the <b>percent change</b> in the total from 1973 to 1978? Round to the nearest whole percent.</div>
+          <p class="muted" style="font-size:.9rem;margin:4px 0">Percent change = (new − old) ÷ old × 100</p>
+          <div class="qrow"><label>Percent change (%)<input id="c1" inputmode="decimal" autocomplete="off"></label></div>
+          <div class="fb" id="c1fb" role="status"></div></div>
+        <div class="qcard"><div><span class="qnum">C2.</span> Which area <b>recovered the most</b> by 2011? Compare each area's 2011 count with its count before the crash (1973).</div>
+          <div class="qrow" role="radiogroup" aria-label="Area" id="c2"></div>
+          <div class="fb" id="c2fb" role="status"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Limiting factor sort</h3>
+      <p style="margin-top:0">A <b>limiting factor</b> is anything that keeps a population from growing bigger. Sort each one: is it a <b>living</b> (biotic) or <b>nonliving</b> (abiotic) factor?</p>
+      <p class="muted" style="font-size:.92rem">Drag a card into a box, <b>or</b> click a card and then click a box. With a keyboard: Tab to a card, press Enter, then Tab to a box and press Enter.</p>
+      <div class="pool" id="pool" aria-label="Cards to sort"></div>
+      <div class="fb" id="sortFb" role="status"></div>
+      <div class="bins">
+        <div class="bin" data-bin="living" id="bin-living"><button class="bin-btn" type="button" data-bin="living">🌿 Living (biotic)</button><ul></ul></div>
+        <div class="bin" data-bin="nonliving" id="bin-nonliving"><button class="bin-btn" type="button" data-bin="nonliving">🪨 Nonliving (abiotic)</button><ul></ul></div>
+      </div>
+      <p id="sortCount" class="muted" style="margin-top:8px"></p>
+    </div>
+  </div>
+  <div class="nav-row"><button class="btn secondary" type="button" data-go="s3">← Station 3</button><button class="btn" type="button" data-go="finish">Finish →</button></div>
+</section>
+
+<!-- ============ FINISH ============ -->
+<section class="screen" id="screen-finish" aria-labelledby="h-fin">
+  <div class="two-col">
+    <div class="card">
+      <h2 id="h-fin" tabindex="-1">Finish</h2>
+      <ul class="summary" id="summary"></ul>
+      <div class="fb info" id="exitBox"></div>
+    </div>
+    <div class="card">
+      <h3>Copy my results</h3>
+      <p>Click the button, then paste (Ctrl+V) into your Google Doc. Don't forget to paste your graph PNG too.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="copyBtn">Copy my results</button><button class="btn secondary" type="button" id="dlPng2">Download graph PNG</button></div>
+      <div class="fb" id="copyFb" role="status"></div>
+      <label for="resultsText" class="sr-only">Your results as text</label>
+      <textarea id="resultsText" readonly style="margin-top:8px"></textarea>
+    </div>
+  </div>
+  <div class="nav-row"><button class="btn secondary" type="button" data-go="s4">← Station 4</button><span></span></div>
+</section>
+</main>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Data ---------- */
+const DATA = [
+  [1962,4073,1358,1394,6825],[1965,8056,4744,2238,15038],[1969,6619,5709,8134,20462],
+  [1970,6545,6008,6592,19145],[1972,6435,6633,4328,17396],[1973,9011,3955,9208,22174],
+  [1978,220,2469,1938,4627],[1988,770,2283,1274,4327],[1989,134,3020,2106,5260],
+  [1991,450,3436,1233,5119],[1994,399,2733,3132,6264],[1999,1337,3221,2119,6677],
+  [2002,4089,2087,2168,8344],[2005,2499,3896,2626,9021],[2008,4118,3731,2161,10010],
+  [2011,2094,4120,2142,8356]
+].map(([y,en,es,w,t]) => ({y,en,es,w,t}));
+const BY = Object.fromEntries(DATA.map(d => [d.y, d]));
+const MAXT = 22174, MAXY = 1973, MINT = 4327, MINY = 1988;
+const DROP = {from:1973, to:1978, lost:17547};
+
+const CARDS = [
+  {id:'drought', name:'Drought', bin:'nonliving',
+   exp:'Drought is a lack of rain, part of the weather. Less water means fewer plants, so elephants go hungry and thirsty and more die.'},
+  {id:'poaching', name:'Poaching', bin:'living',
+   exp:'Poachers are people, and people are living things. Killing elephants for ivory raises the death rate.'},
+  {id:'disease', name:'Disease', bin:'living',
+   exp:'Diseases are caused by living germs such as bacteria and viruses. Sick elephants may die or have fewer calves.'},
+  {id:'overgrazing', name:'Overgrazing', bin:'living',
+   exp:'Too many plant-eaters eat plants faster than they regrow, so there is less food to support the elephants.'},
+  {id:'farms', name:'Habitat loss to farms', bin:'living',
+   exp:'People clear land to grow crops and raise animals. Less habitat means less food, water and space for elephants.'},
+  {id:'roads', name:'Roads', bin:'nonliving',
+   exp:'A road is a nonliving, built feature. It splits habitat apart, and vehicles and poachers can reach herds more easily.'},
+  {id:'predators', name:'Predators of calves', bin:'living',
+   exp:'Lions and hyenas are living things. When they kill calves, fewer young elephants grow up to have babies.'},
+  {id:'cattle', name:'Competition with cattle', bin:'living',
+   exp:'Cattle are living things that eat the same grass and drink the same water, leaving less for elephants.'},
+  {id:'fire', name:'Fire', bin:'nonliving',
+   exp:'Fire is a nonliving factor. It burns the plants elephants eat, so there is less food.'},
+  {id:'rain', name:'Heavy rain', bin:'nonliving',
+   exp:'Heavy rain is weather, a nonliving factor. Floods can drown young calves, spread disease and wash away food.'}
+];
+const CARD_HINT = {
+  farms:'Think about who clears the land for farms.',
+  roads:'People build roads, but is the road itself alive?',
+  fire:'Is fire an organism?',
+  rain:'Rain is part of the weather.',
+  overgrazing:'Who is doing the grazing?',
+  disease:'What causes a disease?'
+};
+
+const ADV = new URLSearchParams(location.search).get('advanced') === '1';
+const KEY = 'lesson16-elephant-populations-v1';
+const SCREENS = ['start','s1','s2','s3','s4','finish'];
+const TAB_NAMES = {start:'Start', s1:'1 Observe', s2:'2 Total', s3:'3 Graph', s4:'4 Read', finish:'Finish'};
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString('en-US');
+function num(s){
+  if (s === null || s === undefined) return NaN;
+  const c = String(s).replace(/[,\s%]/g,'').replace(/[−–]/g,'-');
+  if (c === '' || !/^-?\d+(\.\d+)?$/.test(c)) return NaN;
+  return Number(c);
+}
+function setFb(el, cls, text){ el.className = 'fb' + (cls ? ' ' + cls : ''); el.textContent = text || ''; }
+function setMark(input, state){ input.classList.remove('ok','bad'); if (state) input.classList.add(state); input.setAttribute('aria-invalid', state === 'bad' ? 'true' : 'false'); }
+
+/* ---------- State + storage ---------- */
+function fresh(){
+  return {screen:'start', questions:['','',''], totals:{},
+    graph:{title:'',xlabel:'',ylabel:'',ymax:'',yint:'',points:{}},
+    read:{q1y:'',q1v:'',q2y:'',q2v:'',q3:'',q4:''}, sort:{}, sortTries:{}, adv:{c1:'',c2:''}};
+}
+function load(){
+  const s = fresh();
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw){
+      const o = JSON.parse(raw);
+      if (o && typeof o === 'object'){
+        if (SCREENS.includes(o.screen)) s.screen = o.screen;
+        if (Array.isArray(o.questions)) s.questions = [0,1,2].map(i => String(o.questions[i] || ''));
+        ['totals','sort','sortTries'].forEach(k => { if (o[k] && typeof o[k]==='object') s[k] = o[k]; });
+        ['graph','read','adv'].forEach(k => { if (o[k] && typeof o[k]==='object') Object.assign(s[k], o[k]); });
+        if (!s.graph.points || typeof s.graph.points !== 'object') s.graph.points = {};
+      }
+    }
+  } catch(e){ /* storage blocked or corrupt: start fresh */ }
+  return s;
+}
+let state = load();
+let saveTimer = null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }, 150);
+}
+
+/* ---------- Completion checks ---------- */
+function s1Done(){ return state.questions.every(q => q.trim().length >= 8); }
+function s2Count(){ return DATA.filter(d => num(state.totals[d.y]) === d.t).length; }
+function s2Done(){ return s2Count() === DATA.length; }
+function s3Done(){ return tails().every(t => t.ok); }
+function readResults(){
+  const r = state.read;
+  return {
+    q1: num(r.q1y) === MAXY && num(r.q1v) === MAXT,
+    q2: num(r.q2y) === MINY && num(r.q2v) === MINT,
+    q3: r.q3 === DROP.from + '-' + DROP.to,
+    q4: Math.abs(num(r.q4)) === DROP.lost
+  };
+}
+function sortDone(){ return CARDS.every(c => state.sort[c.id] === c.bin); }
+function s4Done(){ const r = readResults(); return r.q1 && r.q2 && r.q3 && r.q4 && sortDone(); }
+const DONE = {s1:s1Done, s2:s2Done, s3:s3Done, s4:s4Done};
+
+/* ---------- Navigation + progress ---------- */
+function buildTabs(){
+  const nav = $('tabs'); nav.innerHTML = '';
+  SCREENS.forEach(s => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.go = s; b.id = 'tab-' + s;
+    nav.appendChild(b);
+  });
+}
+function updateProgress(){
+  const n = ['s1','s2','s3','s4'].filter(s => DONE[s]()).length;
+  $('progFill').style.width = (n/4*100) + '%';
+  $('progBar').setAttribute('aria-valuenow', n);
+  $('progText').textContent = n + ' of 4 stations complete';
+  SCREENS.forEach(s => {
+    const b = $('tab-' + s); if (!b) return;
+    const done = DONE[s] && DONE[s]();
+    b.innerHTML = '';
+    b.appendChild(document.createTextNode(TAB_NAMES[s]));
+    if (done){ const t = document.createElement('span'); t.className='tick'; t.textContent=' ✓'; b.appendChild(t);
+      const sr = document.createElement('span'); sr.className='sr-only'; sr.textContent=' (complete)'; b.appendChild(sr); }
+    if (s === state.screen) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');
+  });
+  // start-screen station list
+  const list = $('stationList');
+  const info = [['s1','Station 1 · Observe','Watch the video and ask 3 questions'],['s2','Station 2 · Total the data','Add up each year'],['s3','Station 3 · Build the graph','Line graph + TAILS check'],['s4','Station 4 · Read the graph','Answer questions, sort limiting factors']];
+  list.innerHTML = '';
+  info.forEach(([id,name,desc]) => {
+    const b = document.createElement('button'); b.type='button'; b.dataset.go=id;
+    const done = DONE[id]();
+    b.innerHTML = '<b></b><span class="muted" style="display:block;font-size:.9rem"></span><span class="st-status"></span>';
+    b.children[0].textContent = name; b.children[1].textContent = desc;
+    b.children[2].textContent = done ? '✓ Complete' : '○ Not finished yet';
+    b.children[2].className = 'st-status ' + (done ? 'st-ok' : 'muted');
+    list.appendChild(b);
+  });
+}
+function show(screen, focus){
+  if (!SCREENS.includes(screen)) screen = 'start';
+  state.screen = screen; save();
+  SCREENS.forEach(s => $('screen-' + s).classList.toggle('active', s === screen));
+  if (screen === 'finish') renderFinish();
+  if (screen === 's3') renderGraph();
+  updateProgress();
+  if (focus){ window.scrollTo(0,0); const h = $('screen-' + screen).querySelector('[tabindex="-1"]'); if (h) h.focus({preventScroll:true}); }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-go]');
+  if (t) show(t.dataset.go, true);
+});
+
+$('startOver').addEventListener('click', () => {
+  if (!confirm('Start over? This erases all of your answers on this computer.')) return;
+  try { localStorage.removeItem(KEY); } catch(e){}
+  state = fresh();
+  clearTimeout(saveTimer);
+  location.reload();
+});
+
+/* ---------- Station 1 ---------- */
+function videoEmbed(u){
+  if (!u) return null;
+  let m = u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/);
+  if (m) return {type:'iframe', src:'https://www.youtube-nocookie.com/embed/' + m[1] + '?mute=1&rel=0&playsinline=1'};
+  m = u.match(/drive\.google\.com\/file\/d\/([\w-]+)/);
+  if (m) return {type:'iframe', src:'https://drive.google.com/file/d/' + m[1] + '/preview'};
+  if (/\.(mp4|webm|ogg|mov)(\?|#|$)/i.test(u)) return {type:'video', src:u};
+  return {type:'iframe', src:u};
+}
+function renderS1(){
+  const box = $('videoBox'); box.innerHTML = '';
+  const v = videoEmbed(VIDEO_URL.trim());
+  if (!v){
+    const d = document.createElement('div'); d.className='video-missing';
+    d.textContent = 'The video has not been added yet. Read the text description below, or ask your teacher for the link.';
+    box.appendChild(d);
+  } else if (v.type === 'video'){
+    const vid = document.createElement('video');
+    vid.src = v.src; vid.controls = true; vid.muted = true; vid.playsInline = true; vid.preload='metadata';
+    vid.setAttribute('aria-label','Elephant phenomenon video (starts muted)');
+    box.appendChild(vid);
+  } else {
+    const f = document.createElement('iframe');
+    f.src = v.src; f.title = 'Elephant phenomenon video (starts muted)';
+    f.allow = 'encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    box.appendChild(f);
+  }
+  $('videoDesc').textContent = VIDEO_DESCRIPTION;
+
+  const wrap = $('qBlocks'); wrap.innerHTML = '';
+  [0,1,2].forEach(i => {
+    const d = document.createElement('div'); d.className='q-block';
+    d.innerHTML = '<label for="sq'+i+'t">Question '+(i+1)+'</label><textarea id="sq'+i+'t" rows="2"></textarea><div class="fb" id="sq'+i+'fb" role="status"></div>';
+    wrap.appendChild(d);
+    const ta = d.querySelector('textarea');
+    ta.value = state.questions[i];
+    ta.addEventListener('input', () => { state.questions[i] = ta.value; save(); checkQ(i, false); updateProgress(); });
+    ta.addEventListener('blur', () => checkQ(i, true));
+    if (ta.value) checkQ(i, true);
+  });
+}
+function checkQ(i, full){
+  const q = state.questions[i].trim(), fb = $('sq'+i+'fb');
+  if (!q){ setFb(fb,'',''); }
+  else if (q.length < 8){ setFb(fb, full ? 'bad' : '', full ? 'Add more detail so someone knows exactly what you are asking.' : ''); }
+  else if (!/\?\s*$/.test(q)){ setFb(fb,'info','Tip: a question ends with a question mark (?).'); }
+  else if (/^(is|are|was|were|do|does|did)\b/i.test(q) && q.split(/\s+/).length < 6){ setFb(fb,'info','Saved. Could you make this a question that asks why or how?'); }
+  else setFb(fb,'ok','✓ Saved.');
+  const n = state.questions.filter(x => x.trim().length >= 8).length;
+  setFb($('s1fb'), n === 3 ? 'ok' : '', n === 3 ? '✓ Station 1 complete: all three questions saved.' : '');
+}
+
+/* ---------- Station 2 ---------- */
+function renderS2(){
+  const body = $('s2body'); body.innerHTML = '';
+  DATA.forEach(d => {
+    const tr = document.createElement('tr'); tr.id = 'row-' + d.y;
+    tr.innerHTML = '<td class="yr">'+d.y+'</td><td>'+fmt(d.en)+'</td><td>'+fmt(d.es)+'</td><td>'+fmt(d.w)+'</td>'+
+      '<td class="tot"><input id="tot-'+d.y+'" inputmode="numeric" autocomplete="off" aria-label="Total for '+d.y+'" aria-describedby="st-'+d.y+'"></td>'+
+      '<td class="st" id="st-'+d.y+'" aria-live="polite"></td>';
+    body.appendChild(tr);
+    const inp = tr.querySelector('input');
+    inp.value = state.totals[d.y] || '';
+    inp.addEventListener('input', () => { state.totals[d.y] = inp.value; save(); checkTotal(d, false); });
+    inp.addEventListener('blur', () => checkTotal(d, true));
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); checkTotal(d, true);
+      const next = DATA[DATA.indexOf(d)+1]; if (next) $('tot-'+next.y).focus(); } });
+    if (inp.value) checkTotal(d, true);
+  });
+  updateS2Count();
+}
+function totalHint(d, v){
+  const parts = [d.en, d.es, d.w];
+  if (parts.includes(v)) return 'That is just one area. Add all three areas.';
+  if (v === d.en + d.es || v === d.en + d.w || v === d.es + d.w) return 'Looks like you added only two areas. Add all three.';
+  const diff = Math.abs(v - d.t);
+  if ([10,100,1000,10000].includes(diff)) return 'So close! Check your carrying in the ' + ({10:'tens',100:'hundreds',1000:'thousands',10000:'ten-thousands'})[diff] + ' place.';
+  return 'Not yet. Re-add the ' + d.y + ' row: EN + ES + W.';
+}
+function checkTotal(d, full){
+  const inp = $('tot-'+d.y), st = $('st-'+d.y), tr = $('row-'+d.y);
+  const raw = inp.value.trim(), v = num(raw);
+  const digits = raw.replace(/\D/g,'').length;
+  tr.classList.remove('row-ok');
+  if (!raw){ setMark(inp,null); st.textContent=''; }
+  else if (v === d.t){ setMark(inp,'ok'); st.innerHTML='<span class="st-ok">✓ Correct</span>'; tr.classList.add('row-ok'); }
+  else if (isNaN(v)){ setMark(inp,'bad'); st.innerHTML='<span class="st-bad">✗ Type numbers only.</span>'; }
+  else if (!full && digits < String(d.t).length){ setMark(inp,null); st.textContent=''; }
+  else { setMark(inp,'bad'); st.innerHTML=''; const s=document.createElement('span'); s.className='st-bad'; s.textContent='✗ '+totalHint(d,v); st.appendChild(s); }
+  updateS2Count();
+}
+function updateS2Count(){
+  const n = s2Count();
+  $('s2count').textContent = n === 16 ? '✓ All 16 totals correct! Station 2 complete.' : n + ' of 16 totals correct';
+  $('s2count').className = n === 16 ? 'st-ok' : '';
+  $('s2count').style.fontSize = '1.2rem';
+  updateProgress();
+}
+
+/* ---------- Station 3: graph ---------- */
+const G = {W:800, H:520, L:100, R:770, T:58, B:440, X0:1960, X1:2015};
+const xS = y => G.L + (y - G.X0) / (G.X1 - G.X0) * (G.R - G.L);
+function scale(){
+  const ymax = num(state.graph.ymax), yint = num(state.graph.yint);
+  const valid = ymax > 0 && yint > 0 && yint <= ymax;
+  return {ymax, yint, valid};
+}
+const yS = (v, ymax) => G.B - (v / ymax) * (G.B - G.T);
+function tolerance(){ const {ymax, valid} = scale(); return valid ? Math.max(250, ymax * 0.025) : 0; }
+function pointStatus(){
+  const tol = tolerance();
+  return DATA.map(d => {
+    const v = num(state.graph.points[d.y]);
+    if (isNaN(v)) return {d, s:'empty'};
+    if (!tol) return {d, v, s:'noscale'};
+    if (Math.abs(v - d.t) <= tol) return {d, v, s:'ok'};
+    return {d, v, s: v > d.t ? 'high' : 'low'};
+  });
+}
+function tails(){
+  const g = state.graph;
+  const t = g.title.trim().toLowerCase(), xl = g.xlabel.trim().toLowerCase(), yl = g.ylabel.trim().toLowerCase();
+  const {ymax, yint, valid} = scale();
+  const pts = pointStatus(), nOk = pts.filter(p => p.s === 'ok').length;
+  // T
+  let tHint = '';
+  const tOk = t.length >= 10 && /elephant/.test(t);
+  if (!t) tHint = 'Type a title that tells what the graph shows.';
+  else if (!/elephant/.test(t)) tHint = 'Your title should say what was counted.';
+  else if (!tOk) tHint = 'Add more detail: where and when?';
+  // A
+  const xOk = /year/.test(xl), yOk = /(elephant|population|number)/.test(yl);
+  let aHint = '';
+  if (!xl || !yl) aHint = 'Label both axes.';
+  else if (!xOk) aHint = 'The x-axis shows time. What unit of time is it measured in?';
+  else if (!yOk) aHint = 'The y-axis label should say what was counted.';
+  // I
+  let iOk = false, iHint = '';
+  if (!(yint > 0)) iHint = 'Type an interval (the amount each grid line goes up by).';
+  else if (!(ymax > 0)) iHint = 'Type a y-axis maximum first.';
+  else {
+    const n = ymax / yint;
+    if (Math.abs(n - Math.round(n)) > 1e-9) iHint = 'Your maximum should be a multiple of your interval so every space is equal.';
+    else if (n > 15) iHint = 'That interval is very small, so the grid gets crowded. Try a bigger interval.';
+    else if (n < 4) iHint = 'That interval is very big, so it is hard to read values. Try a smaller interval.';
+    else iOk = true;
+  }
+  // L
+  const lOk = nOk === DATA.length;
+  const lHint = valid ? nOk + ' of 16 points plotted correctly.' : 'Set your y-axis scale, then plot all 16 points.';
+  // S
+  let sOk = false, sHint = '';
+  if (!(ymax > 0)) sHint = 'Type a y-axis maximum.';
+  else if (ymax < MAXT) sHint = 'Your highest total will not fit. Look at your largest total in Station 2.';
+  else if (ymax > 40000) sHint = 'Your scale is too tall, so the line gets squished at the bottom. Try a smaller maximum.';
+  else sOk = true;
+  return [
+    {k:'T', name:'Title', ok:tOk, hint:tHint},
+    {k:'A', name:'Axes labeled', ok:xOk && yOk, hint:aHint},
+    {k:'I', name:'Intervals are even', ok:iOk, hint:iHint},
+    {k:'L', name:'Line: 16 points plotted', ok:lOk, hint:lHint},
+    {k:'S', name:'Scale fits the data', ok:sOk, hint:sHint}
+  ];
+}
+let lastTails = '';
+function renderTails(){
+  const items = tails();
+  const sig = items.map(i => i.ok ? 1 : 0).join('') + items.map(i => i.hint).join('|');
+  if (sig === lastTails) return; lastTails = sig;
+  const ul = $('tailsList'); ul.innerHTML = '';
+  items.forEach(i => {
+    const li = document.createElement('li'); if (i.ok) li.className = 'ok';
+    li.innerHTML = '<span class="lt" aria-hidden="true"></span><b></b><span class="tstat"></span><span class="thint"></span>';
+    li.children[0].textContent = i.k; li.children[1].textContent = i.name;
+    li.children[2].textContent = i.ok ? '✓ Done' : '○ Not yet';
+    li.children[3].textContent = i.hint;
+    ul.appendChild(li);
+  });
+  if (items.every(i => i.ok)){
+    const li = document.createElement('li'); li.className='ok';
+    li.textContent = '✓ Your graph passes TAILS. Download it and paste it into your doc.';
+    ul.appendChild(li);
+  }
+}
+function svgEl(tag, attrs, text){
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function drawGraph(svg, clean){
+  while (svg.lastChild && svg.lastChild.nodeName !== 'desc') svg.removeChild(svg.lastChild);
+  const g = state.graph, {ymax, yint, valid} = scale();
+  const F = 'Arial, Helvetica, sans-serif';
+  svg.appendChild(svgEl('rect', {x:0, y:0, width:G.W, height:G.H, fill:'#ffffff'}));
+  // title
+  const title = g.title.trim();
+  svg.appendChild(svgEl('text', {x:G.W/2, y:34, 'text-anchor':'middle', 'font-family':F, 'font-size':20, 'font-weight':'bold', fill: title ? '#111' : '#999'}, title || (clean ? '' : '(your title)')));
+  // grid + y labels
+  if (valid){
+    const n = Math.floor(ymax / yint + 1e-9);
+    if (n <= 40){
+      for (let i = 0; i <= n; i++){
+        const v = i * yint, yy = yS(v, ymax);
+        svg.appendChild(svgEl('line', {x1:G.L, x2:G.R, y1:yy, y2:yy, stroke: i===0 ? '#222' : '#d5d5d5', 'stroke-width':1}));
+        svg.appendChild(svgEl('text', {x:G.L-8, y:yy+5, 'text-anchor':'end', 'font-family':F, 'font-size':13, fill:'#222'}, fmt(v)));
+      }
+    }
+    if (Math.abs(ymax/yint - Math.round(ymax/yint)) > 1e-9){
+      svg.appendChild(svgEl('line', {x1:G.L, x2:G.R, y1:G.T, y2:G.T, stroke:'#d5d5d5'}));
+    }
+  } else if (!clean){
+    svg.appendChild(svgEl('text', {x:(G.L+G.R)/2, y:(G.T+G.B)/2, 'text-anchor':'middle', 'font-family':F, 'font-size':16, fill:'#777'}, 'Type a y-axis maximum and interval to draw your grid.'));
+  }
+  // axes
+  svg.appendChild(svgEl('line', {x1:G.L, x2:G.L, y1:G.T, y2:G.B, stroke:'#222', 'stroke-width':2}));
+  svg.appendChild(svgEl('line', {x1:G.L, x2:G.R, y1:G.B, y2:G.B, stroke:'#222', 'stroke-width':2}));
+  for (let y = G.X0; y <= G.X1; y += 5){
+    const xx = xS(y);
+    svg.appendChild(svgEl('line', {x1:xx, x2:xx, y1:G.B, y2:G.B+7, stroke:'#222'}));
+    svg.appendChild(svgEl('text', {x:xx, y:G.B+24, 'text-anchor':'middle', 'font-family':F, 'font-size':13, fill:'#222'}, String(y)));
+  }
+  // axis labels
+  const xl = g.xlabel.trim(), yl = g.ylabel.trim();
+  svg.appendChild(svgEl('text', {x:(G.L+G.R)/2, y:G.H-22, 'text-anchor':'middle', 'font-family':F, 'font-size':16, 'font-weight':'bold', fill: xl ? '#111' : '#999'}, xl || (clean ? '' : '(x-axis label)')));
+  const cy = (G.T+G.B)/2;
+  svg.appendChild(svgEl('text', {x:24, y:cy, transform:'rotate(-90 24 '+cy+')', 'text-anchor':'middle', 'font-family':F, 'font-size':16, 'font-weight':'bold', fill: yl ? '#111' : '#999'}, yl || (clean ? '' : '(y-axis label)')));
+  // points + line
+  if (valid){
+    const pts = pointStatus().filter(p => p.s !== 'empty');
+    if (pts.length > 1){
+      const d = pts.map(p => xS(p.d.y).toFixed(1) + ',' + yS(Math.min(Math.max(p.v,0), ymax), ymax).toFixed(1)).join(' ');
+      svg.appendChild(svgEl('polyline', {points:d, fill:'none', stroke:'#1f5f8b', 'stroke-width':2.5, 'stroke-linejoin':'round'}));
+    }
+    pts.forEach(p => {
+      const xx = xS(p.d.y), yy = yS(Math.min(Math.max(p.v,0), ymax), ymax);
+      const wrong = !clean && (p.s === 'high' || p.s === 'low');
+      svg.appendChild(svgEl('circle', {cx:xx, cy:yy, r: wrong ? 7 : 5.5, fill: wrong ? '#ffffff' : '#1f5f8b', stroke: wrong ? '#a8231b' : '#0d3350', 'stroke-width': wrong ? 3 : 1.5}));
+      if (wrong) svg.appendChild(svgEl('text', {x:xx, y:yy-12, 'text-anchor':'middle', 'font-family':F, 'font-size':14, 'font-weight':'bold', fill:'#a8231b'}, '?'));
+    });
+  }
+  if (!clean){
+    const guide = svgEl('g', {id:'guide', visibility:'hidden', 'pointer-events':'none'});
+    guide.appendChild(svgEl('line', {x1:0, x2:0, y1:G.T, y2:G.B, stroke:'#e08a00', 'stroke-width':2, 'stroke-dasharray':'5 4'}));
+    guide.appendChild(svgEl('rect', {x:-24, y:G.T-22, width:48, height:20, rx:4, fill:'#e08a00'}));
+    guide.appendChild(svgEl('text', {x:0, y:G.T-7, 'text-anchor':'middle', 'font-family':F, 'font-size':13, 'font-weight':'bold', fill:'#fff'}, ''));
+    svg.appendChild(guide);
+  }
+}
+function graphDescription(){
+  const g = state.graph, ps = pointStatus().filter(p => p.s !== 'empty');
+  let s = 'Line graph titled "' + (g.title.trim() || 'untitled') + '". x-axis: ' + (g.xlabel.trim() || 'no label') + ', 1960 to 2015. y-axis: ' + (g.ylabel.trim() || 'no label');
+  const {ymax, yint, valid} = scale();
+  if (valid) s += ', 0 to ' + fmt(ymax) + ' in steps of ' + fmt(yint);
+  s += '. ' + ps.length + ' of 16 points plotted';
+  if (ps.length) s += ': ' + ps.map(p => p.d.y + ' at ' + fmt(p.v)).join('; ');
+  return s + '.';
+}
+function renderGraph(){
+  drawGraph($('graph'), false);
+  $('graphDesc').textContent = graphDescription();
+  renderTails();
+  updatePtStatus();
+  updateProgress();
+}
+function nearestYear(x){
+  let best = DATA[0].y, bd = Infinity;
+  DATA.forEach(d => { const dd = Math.abs(xS(d.y) - x); if (dd < bd){ bd = dd; best = d.y; } });
+  return best;
+}
+function svgPoint(svg, e){
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const m = svg.getScreenCTM(); if (!m) return null;
+  return pt.matrixTransform(m.inverse());
+}
+function renderS3(){
+  const g = state.graph;
+  [['gTitle','title'],['gX','xlabel'],['gY','ylabel'],['gMax','ymax'],['gInt','yint']].forEach(([id,k]) => {
+    const inp = $(id); inp.value = g[k] || '';
+    inp.addEventListener('input', () => { g[k] = inp.value; save(); renderGraph(); });
+  });
+  const grid = $('ptGrid'); grid.innerHTML = '';
+  DATA.forEach(d => {
+    const c = document.createElement('div'); c.className='pt';
+    c.innerHTML = '<label for="pt-'+d.y+'">'+d.y+'</label><input id="pt-'+d.y+'" inputmode="numeric" autocomplete="off" aria-describedby="ps-'+d.y+'"><span class="ps" id="ps-'+d.y+'"></span>';
+    grid.appendChild(c);
+    const inp = c.querySelector('input');
+    inp.value = g.points[d.y] !== undefined ? g.points[d.y] : '';
+    inp.addEventListener('input', () => {
+      if (inp.value.trim() === '') delete g.points[d.y]; else g.points[d.y] = inp.value.trim();
+      save(); renderGraph();
+    });
+  });
+  const svg = $('graph');
+  svg.addEventListener('pointermove', e => {
+    const p = svgPoint(svg, e), guide = svg.querySelector('#guide'); if (!p || !guide) return;
+    const inside = p.x >= G.L - 15 && p.x <= G.R + 15 && p.y >= G.T - 10 && p.y <= G.B + 10;
+    if (!inside || !scale().valid){ guide.setAttribute('visibility','hidden'); return; }
+    const yr = nearestYear(p.x);
+    guide.setAttribute('transform','translate(' + xS(yr) + ',0)');
+    guide.lastChild.textContent = yr;
+    guide.setAttribute('visibility','visible');
+  });
+  svg.addEventListener('pointerleave', () => { const gd = svg.querySelector('#guide'); if (gd) gd.setAttribute('visibility','hidden'); });
+  svg.addEventListener('click', e => {
+    const {ymax, valid} = scale();
+    if (!valid){ setFb($('ptFb'),'info','First type your y-axis maximum and interval so the graph has a scale.'); return; }
+    const p = svgPoint(svg, e); if (!p) return;
+    if (p.x < G.L - 15 || p.x > G.R + 15 || p.y < G.T - 10 || p.y > G.B + 10) return;
+    const yr = nearestYear(p.x);
+    let v = (G.B - p.y) / (G.B - G.T) * ymax;
+    v = Math.max(0, Math.min(ymax, Math.round(v / 10) * 10));
+    g.points[yr] = String(v);
+    $('pt-'+yr).value = String(v);
+    save(); renderGraph();
+  });
+  $('dlPng').addEventListener('click', downloadPNG);
+  $('dlPng2').addEventListener('click', downloadPNG);
+  renderGraph();
+}
+function updatePtStatus(){
+  const ps = pointStatus();
+  let firstBad = null, nEmpty = 0, nOk = 0;
+  ps.forEach(p => {
+    const inp = $('pt-'+p.d.y), st = $('ps-'+p.d.y);
+    if (p.s === 'ok'){ setMark(inp,'ok'); st.textContent = '✓'; st.className='ps st-ok'; nOk++; }
+    else if (p.s === 'high' || p.s === 'low'){ setMark(inp,'bad'); st.textContent = p.s === 'high' ? '✗ too high' : '✗ too low'; st.className='ps st-bad'; if (!firstBad) firstBad = p; }
+    else { setMark(inp,null); st.textContent=''; st.className='ps'; if (p.s === 'empty') nEmpty++; }
+  });
+  const fb = $('ptFb');
+  if (!scale().valid) setFb(fb,'info','Set the y-axis maximum and interval first.');
+  else if (firstBad) setFb(fb,'bad','The ' + firstBad.d.y + ' point is ' + (firstBad.s === 'high' ? 'too high' : 'too low') + '. Find your ' + firstBad.d.y + ' total from Station 2 on the y-axis and move the point.');
+  else if (nOk === 16) setFb(fb,'ok','✓ All 16 points are in the right place. Notice how the years are not evenly spaced: 1978 to 1988 is a 10-year gap.');
+  else setFb(fb,'', nOk ? '' : '');
+  $('dlNote').textContent = s3Done() ? 'Your graph is finished.' : 'You can download any time, but finish TAILS first for full credit.';
+}
+function downloadPNG(){
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  svg.setAttribute('width', G.W); svg.setAttribute('height', G.H);
+  svg.setAttribute('viewBox','0 0 ' + G.W + ' ' + G.H);
+  drawGraph(svg, true);
+  const str = new XMLSerializer().serializeToString(svg);
+  const img = new Image();
+  const showNote = (msg, cls) => { const t = $('dlNote'); t.textContent = msg; t.className = cls || 'muted'; };
+  img.onload = () => {
+    try {
+      const c = document.createElement('canvas'); c.width = G.W*2; c.height = G.H*2;
+      const ctx = c.getContext('2d'); ctx.scale(2,2); ctx.drawImage(img, 0, 0);
+      const url = c.toDataURL('image/png');
+      const a = document.createElement('a'); a.href = url; a.download = 'tsavo-elephant-graph.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      const pv = $('pngPreview'); pv.innerHTML = '';
+      const p = document.createElement('p'); p.className='muted'; p.style.fontSize='.9rem';
+      p.textContent = 'If the download did not start, right-click (or press and hold) the picture below and choose "Copy image", then paste it into your doc.';
+      const im = document.createElement('img'); im.src = url; im.alt = graphDescription();
+      pv.appendChild(p); pv.appendChild(im);
+      showNote('✓ Graph saved as tsavo-elephant-graph.png', 'st-ok');
+    } catch(err){ showNote('The download was blocked. Take a screenshot of your graph instead (Ctrl + Shift + Show windows).', 'st-bad'); }
+  };
+  img.onerror = () => showNote('Could not make the picture. Take a screenshot instead.', 'st-bad');
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(str);
+}
+
+/* ---------- Station 4 ---------- */
+function renderS4(){
+  const r = state.read;
+  const sel = $('q3');
+  sel.innerHTML = '<option value="">Choose…</option>';
+  for (let i = 0; i < DATA.length - 1; i++){
+    const o = document.createElement('option'); o.value = DATA[i].y + '-' + DATA[i+1].y;
+    o.textContent = DATA[i].y + ' to ' + DATA[i+1].y; sel.appendChild(o);
+  }
+  ['q1y','q1v','q2y','q2v','q3','q4'].forEach(id => {
+    const el = $(id); el.value = r[id] || '';
+    const ev = el.tagName === 'SELECT' ? 'change' : 'input';
+    el.addEventListener(ev, () => { r[id] = el.value; save(); if (ev === 'change') checkRead(id[1], true); else checkRead(id[1], false); updateProgress(); });
+    el.addEventListener('blur', () => checkRead(id[1], true));
+    el.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); checkRead(id[1], true); } });
+  });
+  ['1','2','3','4'].forEach(q => checkRead(q, true, true));
+
+  if (ADV){
+    $('advBox').hidden = false;
+    const c1 = $('c1'); c1.value = state.adv.c1 || '';
+    c1.addEventListener('input', () => { state.adv.c1 = c1.value; save(); });
+    c1.addEventListener('blur', checkC1);
+    c1.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); checkC1(); } });
+    if (c1.value) checkC1();
+    const c2 = $('c2'); c2.innerHTML = '';
+    [['EN','Tsavo EN'],['ES','Tsavo ES'],['W','Tsavo W']].forEach(([v,label]) => {
+      const l = document.createElement('label'); l.style.marginRight='14px';
+      const i = document.createElement('input'); i.type='radio'; i.name='c2'; i.value=v; i.checked = state.adv.c2 === v;
+      i.addEventListener('change', () => { state.adv.c2 = v; save(); checkC2(); });
+      l.appendChild(i); l.appendChild(document.createTextNode(' ' + label)); c2.appendChild(l);
+    });
+    if (state.adv.c2) checkC2();
+  }
+  renderSort();
+}
+function checkRead(q, full, silentEmpty){
+  const r = state.read, fb = $('q'+q+'fb');
+  if (q === '1' || q === '2'){
+    const yEl = $('q'+q+'y'), vEl = $('q'+q+'v');
+    const yr = num(r['q'+q+'y']), v = num(r['q'+q+'v']);
+    const Y = q === '1' ? MAXY : MINY, V = q === '1' ? MAXT : MINT;
+    if (!r['q'+q+'y'] && !r['q'+q+'v']){ setMark(yEl,null); setMark(vEl,null); setFb(fb,'',''); return; }
+    if (!full) { if (yr === Y) setMark(yEl,'ok'); if (v === V) setMark(vEl,'ok'); return; }
+    const yOk = yr === Y, vOk = v === V;
+    setMark(yEl, r['q'+q+'y'] ? (yOk ? 'ok' : 'bad') : null);
+    setMark(vEl, r['q'+q+'v'] ? (vOk ? 'ok' : 'bad') : null);
+    if (yOk && vOk){ setFb(fb,'ok', q === '1' ? '✓ Yes! 1973 had the most elephants: 22,174.' : '✓ Yes! 1988 had the fewest elephants: 4,327.'); return; }
+    let msg;
+    if (!yOk){
+      if (!r['q'+q+'y']) msg = 'Now type the year.';
+      else if (!BY[yr]) msg = 'Pick one of the years in the data table.';
+      else if (q === '2' && yr === 1978) msg = 'Close! 1978 is very low, but compare it with the years just after it.';
+      else msg = q === '1' ? 'Not the highest. Find the tallest point on your graph.' : 'Not the lowest. Find the lowest point on your graph.';
+    } else {
+      msg = !r['q'+q+'v'] ? 'Right year! Now type the number of elephants.' : 'Right year. Check that number against your ' + Y + ' total from Station 2.';
+    }
+    setFb(fb, (!yOk && !r['q'+q+'y']) || (yOk && !r['q'+q+'v']) ? 'info' : 'bad', msg);
+  }
+  if (q === '3'){
+    const el = $('q3'), val = r.q3;
+    if (!val){ setMark(el,null); setFb(fb,'',''); return; }
+    const [a,b] = val.split('-').map(Number);
+    if (val === DROP.from + '-' + DROP.to){ setMark(el,'ok'); setFb(fb,'ok','✓ Yes! The steepest fall on the graph is from 1973 to 1978.'); }
+    else {
+      setMark(el,'bad');
+      if (BY[b].t >= BY[a].t) setFb(fb,'bad','From ' + a + ' to ' + b + ' the population went up, not down. Look for where the line falls.');
+      else setFb(fb,'bad','That is a drop, but there is a bigger one. Look for where the line falls the farthest.');
+    }
+  }
+  if (q === '4'){
+    const el = $('q4'), raw = r.q4, v = Math.abs(num(raw));
+    if (!raw){ setMark(el,null); setFb(fb,'',''); return; }
+    if (!full){ if (v === DROP.lost) { setMark(el,'ok'); setFb(fb,'ok','✓ Correct! 17,547 elephants were lost in just five years.'); } return; }
+    if (v === DROP.lost){ setMark(el,'ok'); setFb(fb,'ok','✓ Correct! 17,547 elephants were lost in just five years.'); }
+    else if (isNaN(v)){ setMark(el,'bad'); setFb(fb,'bad','Type a number.'); }
+    else { setMark(el,'bad'); setFb(fb,'bad', readResults().q3 ? 'Subtract: the earlier total minus the later total for the drop you found in question 3.' : 'First find the biggest drop in question 3, then subtract the later total from the earlier one.'); }
+  }
+}
+function checkC1(){
+  const raw = state.adv.c1, v = num(raw), el = $('c1'), fb = $('c1fb');
+  if (!raw){ setMark(el,null); setFb(fb,'',''); return; }
+  if (isNaN(v)){ setMark(el,'bad'); setFb(fb,'bad','Type a number, like -50.'); return; }
+  if (Math.abs(v + 79) <= 0.6){ setMark(el,'ok'); setFb(fb,'ok','✓ Correct: about −79%. The population lost almost four out of every five elephants.'); }
+  else if (Math.abs(v - 79) <= 0.6){ setMark(el,'bad'); setFb(fb,'bad','Right size, but the population went down, so the percent change is negative.'); }
+  else if (Math.abs(Math.abs(v) - 379) <= 1 || Math.abs(Math.abs(v) - 21) <= 1){ setMark(el,'bad'); setFb(fb,'bad','Check what you divided by. Divide the change by the OLD (1973) total.'); }
+  else { setMark(el,'bad'); setFb(fb,'bad','Not yet. Use the 1973 total as "old" and the 1978 total as "new".'); }
+}
+function checkC2(){
+  const v = state.adv.c2, fb = $('c2fb');
+  if (!v) return;
+  if (v === 'ES') setFb(fb,'ok','✓ Yes! Tsavo ES had 4,120 elephants in 2011, more than its 3,955 in 1973. It is the only area that got back above its pre-crash count.');
+  else if (v === 'EN') setFb(fb,'bad','EN grew a lot after 1989, but compare its 2011 count with its 1973 count. How close did it get?');
+  else setFb(fb,'bad','Compare W in 2011 with W in 1973. Which area came closest to (or passed) its 1973 count?');
+}
+
+/* ----- Sorting (drag, click-to-select, keyboard) ----- */
+let selected = null, drag = null;
+function renderSort(){
+  const pool = $('pool'); pool.innerHTML = '';
+  document.querySelectorAll('.bin ul').forEach(u => u.innerHTML = '');
+  CARDS.forEach(c => {
+    if (state.sort[c.id] === c.bin){
+      const li = document.createElement('li');
+      li.innerHTML = '<b></b><span></span>';
+      li.children[0].textContent = '✓ ' + c.name; li.children[1].textContent = c.exp;
+      document.querySelector('#bin-' + c.bin + ' ul').appendChild(li);
+    } else {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'sort-card'; b.dataset.card = c.id; b.textContent = c.name;
+      b.setAttribute('aria-pressed', selected === c.id ? 'true' : 'false');
+      pool.appendChild(b);
+    }
+  });
+  const n = CARDS.filter(c => state.sort[c.id] === c.bin).length;
+  $('sortCount').textContent = n === 10 ? '✓ All 10 limiting factors sorted!' : n + ' of 10 sorted.';
+  $('sortCount').className = n === 10 ? 'st-ok' : 'muted';
+  if (!pool.children.length){ const p = document.createElement('span'); p.className='muted'; p.textContent='All cards sorted.'; pool.appendChild(p); }
+  updateProgress();
+}
+function place(cardId, bin){
+  const c = CARDS.find(x => x.id === cardId); if (!c) return;
+  selected = null;
+  const fb = $('sortFb');
+  state.sortTries[cardId] = (state.sortTries[cardId] || 0) + 1;
+  if (c.bin === bin){
+    state.sort[cardId] = bin; save(); renderSort();
+    setFb(fb,'ok','✓ ' + c.name + ' is ' + (bin === 'living' ? 'a living' : 'a nonliving') + ' factor. ' + c.exp);
+    const next = document.querySelector('.sort-card'); if (next) next.focus();
+  } else {
+    save(); renderSort();
+    const generic = c.bin === 'living' ? 'Is a living thing (a person, an animal, or a germ) behind this?' : 'Is this part of the weather or the physical surroundings rather than an organism?';
+    setFb(fb,'bad','Not quite. ' + (CARD_HINT[cardId] || generic) + ' Try ' + c.name + ' again.');
+    const again = document.querySelector('.sort-card[data-card="' + cardId + '"]'); if (again) again.focus();
+  }
+}
+function selectCard(id){
+  selected = selected === id ? null : id;
+  document.querySelectorAll('.sort-card').forEach(b => b.setAttribute('aria-pressed', b.dataset.card === selected ? 'true' : 'false'));
+  const c = CARDS.find(x => x.id === selected);
+  setFb($('sortFb'), selected ? 'info' : '', selected ? 'Selected: ' + c.name + '. Now choose Living or Nonliving.' : '');
+}
+function wireSort(){
+  const pool = $('pool');
+  pool.addEventListener('click', e => {
+    const b = e.target.closest('.sort-card'); if (!b) return;
+    if (b.dataset.justDragged){ delete b.dataset.justDragged; return; }
+    selectCard(b.dataset.card);
+  });
+  document.querySelectorAll('.bin-btn').forEach(btn => btn.addEventListener('click', () => {
+    if (!selected){ setFb($('sortFb'),'info','First choose a card, then choose this box.'); return; }
+    place(selected, btn.dataset.bin);
+  }));
+  document.querySelectorAll('.bin').forEach(bin => bin.addEventListener('click', e => {
+    if (e.target.closest('.bin-btn')) return;
+    if (selected) place(selected, bin.dataset.bin);
+  }));
+  pool.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.sort-card'); if (!b || e.button > 0) return;
+    if (e.pointerType === 'mouse') e.preventDefault();
+    drag = {card:b, id:b.dataset.card, x0:e.clientX, y0:e.clientY, ghost:null, pid:e.pointerId};
+  });
+  window.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.pid) return;
+    if (!drag.ghost){
+      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;
+      drag.ghost = document.createElement('div'); drag.ghost.className = 'drag-ghost';
+      drag.ghost.textContent = drag.card.textContent; drag.ghost.setAttribute('aria-hidden','true');
+      document.body.appendChild(drag.ghost); drag.card.classList.add('dragging');
+    }
+    e.preventDefault();
+    drag.ghost.style.left = (e.clientX - 20) + 'px'; drag.ghost.style.top = (e.clientY - 18) + 'px';
+    const over = binAt(e.clientX, e.clientY);
+    document.querySelectorAll('.bin').forEach(bn => bn.classList.toggle('over', bn === over));
+  }, {passive:false});
+  const end = e => {
+    if (!drag || e.pointerId !== drag.pid) return;
+    const d = drag; drag = null;
+    document.querySelectorAll('.bin').forEach(bn => bn.classList.remove('over'));
+    if (!d.ghost) return;
+    d.ghost.remove(); d.card.classList.remove('dragging'); d.card.dataset.justDragged = '1';
+    setTimeout(() => { if (d.card) delete d.card.dataset.justDragged; }, 50);
+    const over = e.type === 'pointerup' ? binAt(e.clientX, e.clientY) : null;
+    if (over) place(d.id, over.dataset.bin);
+  };
+  window.addEventListener('pointerup', end);
+  window.addEventListener('pointercancel', end);
+}
+function binAt(x, y){
+  const el = document.elementFromPoint(x, y);
+  return el ? el.closest('.bin') : null;
+}
+
+/* ---------- Finish ---------- */
+function buildResults(){
+  const L = [];
+  const r = state.read, g = state.graph;
+  L.push('Lesson 16: Elephant Populations (Tsavo, Kenya)');
+  L.push('Date: ' + new Date().toLocaleDateString('en-US'));
+  L.push('Stations complete: ' + ['s1','s2','s3','s4'].filter(s => DONE[s]()).length + ' of 4');
+  L.push('');
+  L.push('STATION 1: MY QUESTIONS');
+  state.questions.forEach((q,i) => L.push((i+1) + '. ' + (q.trim() || '(blank)')));
+  L.push('');
+  L.push('STATION 2: TOTALS (' + s2Count() + ' of 16 correct)');
+  DATA.forEach(d => { const v = state.totals[d.y]; L.push(d.y + ': ' + (v ? v : '(blank)') + (num(v) === d.t ? '  ✓' : v ? '  (not correct yet)' : '')); });
+  L.push('');
+  L.push('STATION 3: MY GRAPH');
+  L.push('Title: ' + (g.title.trim() || '(blank)'));
+  L.push('x-axis: ' + (g.xlabel.trim() || '(blank)') + '   y-axis: ' + (g.ylabel.trim() || '(blank)'));
+  L.push('y-axis scale: 0 to ' + (g.ymax || '?') + ', interval ' + (g.yint || '?'));
+  L.push('TAILS: ' + tails().map(t => t.k + (t.ok ? ' ✓' : ' ✗')).join('  '));
+  L.push('');
+  L.push('STATION 4: READING THE GRAPH');
+  const rr = readResults(), mark = ok => ok ? '  ✓' : '  ✗';
+  L.push('1. Highest: ' + (r.q1y || '?') + ', ' + (r.q1v || '?') + ' elephants' + mark(rr.q1));
+  L.push('2. Lowest: ' + (r.q2y || '?') + ', ' + (r.q2v || '?') + ' elephants' + mark(rr.q2));
+  L.push('3. Biggest drop: ' + (r.q3 ? r.q3.replace('-', ' to ') : '?') + mark(rr.q3));
+  L.push('4. Elephants lost: ' + (r.q4 || '?') + mark(rr.q4));
+  if (ADV){
+    const c1ok = Math.abs(num(state.adv.c1) + 79) <= 0.6;
+    L.push('C1. Percent change 1973 to 1978: ' + (state.adv.c1 ? state.adv.c1 + '%' : '?') + mark(c1ok));
+    L.push('C2. Area that recovered most by 2011: ' + (state.adv.c2 ? 'Tsavo ' + state.adv.c2 : '?') + mark(state.adv.c2 === 'ES'));
+  }
+  L.push('');
+  L.push('LIMITING FACTORS');
+  ['living','nonliving'].forEach(bin => {
+    const list = CARDS.filter(c => state.sort[c.id] === bin && c.bin === bin);
+    L.push((bin === 'living' ? 'Living (biotic): ' : 'Nonliving (abiotic): ') + (list.length ? list.map(c => c.name).join(', ') : '(none yet)'));
+  });
+  const left = CARDS.filter(c => state.sort[c.id] !== c.bin);
+  if (left.length) L.push('Not sorted yet: ' + left.map(c => c.name).join(', '));
+  return L.join('\n');
+}
+function renderFinish(){
+  const ul = $('summary'); ul.innerHTML = '';
+  const items = [
+    ['s1', 'Station 1: ' + state.questions.filter(q => q.trim().length >= 8).length + ' of 3 questions written'],
+    ['s2', 'Station 2: ' + s2Count() + ' of 16 totals correct'],
+    ['s3', 'Station 3: TAILS ' + tails().filter(t => t.ok).length + ' of 5 · ' + pointStatus().filter(p => p.s === 'ok').length + ' of 16 points correct'],
+    ['s4', 'Station 4: ' + Object.values(readResults()).filter(Boolean).length + ' of 4 questions · ' + CARDS.filter(c => state.sort[c.id] === c.bin).length + ' of 10 cards sorted']
+  ];
+  items.forEach(([id, text]) => {
+    const li = document.createElement('li'); const done = DONE[id]();
+    li.innerHTML = '<span></span> <span></span> ';
+    li.children[0].textContent = done ? '✓' : '○'; li.children[0].className = done ? 'st-ok' : 'muted';
+    li.children[1].textContent = text + (done ? ' (complete)' : ' (not finished)');
+    if (!done){ const b = document.createElement('button'); b.type='button'; b.className='btn secondary'; b.style.padding='2px 10px'; b.style.marginLeft='6px'; b.dataset.go = id; b.textContent = 'Go back'; li.appendChild(b); }
+    ul.appendChild(li);
+  });
+  const all = ['s1','s2','s3','s4'].every(s => DONE[s]());
+  const ex = $('exitBox'); ex.innerHTML = '';
+  const p = document.createElement('p'); p.style.margin = '0';
+  p.innerHTML = all ? '<b>Great work: all four stations are complete!</b> ' : '<b>Almost there.</b> Finish the stations above if you can. ';
+  p.appendChild(document.createTextNode('Next: paste your results and graph into your Google Doc, then take the Exit Check.'));
+  ex.appendChild(p);
+  if (EXIT_CHECK_URL){ const a = document.createElement('a'); a.href = EXIT_CHECK_URL; a.target = '_blank'; a.rel='noopener'; a.textContent = 'Open the Exit Check (opens in a new tab)'; a.style.fontWeight='700'; ex.appendChild(a); }
+  $('resultsText').value = buildResults();
+}
+$('copyBtn').addEventListener('click', async () => {
+  const txt = buildResults(); $('resultsText').value = txt;
+  const fb = $('copyFb');
+  try { await navigator.clipboard.writeText(txt); setFb(fb,'ok','✓ Copied! Now paste it into your Google Doc with Ctrl+V.'); return; } catch(e){}
+  try {
+    const ta = $('resultsText'); ta.focus(); ta.select();
+    if (document.execCommand('copy')){ setFb(fb,'ok','✓ Copied! Now paste it into your Google Doc with Ctrl+V.'); return; }
+  } catch(e){}
+  setFb(fb,'info','Your browser blocked copying. The text below is selected: press Ctrl+C to copy it.');
+  $('resultsText').select();
+});
+
+/* ---------- Init ---------- */
+if (ADV) $('advBadge').hidden = false;
+buildTabs();
+renderS1(); renderS2(); renderS3(); renderS4(); wireSort();
+show(state.screen, false);
+window.addEventListener('pagehide', () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} });
+})();
+</script>
+</body>
+</html>
