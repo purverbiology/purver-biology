@@ -162,19 +162,24 @@ textarea.long{width:100%;min-height:70px;resize:vertical}
    the page shows a built-in sketch map so students can still finish. */
 const MAP_IMAGE = "tsavo-herd-map.png";
 /* Text alternative for your map image (read aloud by screen readers). */
-const MAP_ALT = "Map of Tsavo East and Tsavo West National Parks in Kenya. Dots show elephant herds. The dots are packed most tightly along the Galana River in Tsavo East and along the Tsavo and Voi Rivers, and are spread thinly over the open dry plains.";
-/* River corridors and the densest-herd area, in percent of the map's width and height
-   (0,0 = top left, 100,100 = bottom right). They are set for the built-in sketch map.
-   To match your own image, open this page with ?calibrate=1 at the end of the address,
-   draw along each river or around the densest area, and paste the numbers it gives you. */
+const MAP_ALT = "Map of Tsavo divided into numbered regions (2, 3, 13, 19, 20, 21, 27, 28, 34, 62, 63, 64, 67, 68, 75, 76, 78, RB and 12X), with neighboring areas SK, OMN, NC and NE shaded outside the park. Blue wavy lines are rivers. One river crosses the north, running from region 2 through regions 21 and 19 toward region 20. Another winds down from the far northwest, then crosses the middle of the park above regions 75, 78 and 76 and flows east past region 34. A short branch joins these two rivers through region 19. Several rivers cross the south: one from the west edge through region 75 into region 13, one from region 13 southeast toward regions 28 and 12X, and two short ones south of region 13. Each small cream circle is one elephant herd. The herds are packed most tightly in the center of the park, where the middle river meets regions 19, 78 and 76, with a second tight cluster in the southwest along the southern river in regions 75 and 13. Smaller groups sit along the northern river in regions 21 and 19, where the middle river reaches region 76 near 34, and along the western edge. Only a few herds are in the eastern regions 27, 62, 63, 64, 67 and 68, or in regions 28 and 12X away from the rivers. A key explains the symbols, and the map has a north arrow and a scale bar from 0 to 80 km.";
+/* River corridors and the densest-herd areas, traced on tsavo-herd-map.png in the image's own
+   PIXELS (0,0 = top left corner; this image is 857 wide and 853 tall). A river with name "" gets
+   no label. If you change the image, open this page with ?calibrate=1 at the end of the address,
+   draw along each river or around each dense area, and paste the numbers it gives you. */
 const RIVER_PATHS = [
-  {name:"Athi River",  points:[[18,4],[24,12],[31,21],[37,29],[42,35]]},
-  {name:"Tsavo River", points:[[12,76],[18,68],[25,59],[32,50],[38,42],[42,35]]},
-  {name:"Galana River",points:[[42,35],[50,38],[58,36],[66,39],[74,40],[83,38],[96,43]]},
-  {name:"Voi River",   points:[[46,78],[54,74],[62,71],[70,66],[80,61]]}
+  {name:"North river", points:[[114,162],[121,167],[129,198],[144,212],[155,215],[165,230],[180,240],[190,241],[212,240],[233,238],[239,238],[253,224],[270,225],[285,213],[308,223],[345,207],[361,207],[373,201],[380,177],[401,160],[405,144],[424,128],[423,119],[415,112]]},
+  {name:"", points:[[190,241],[193,258],[192,271],[214,306],[218,344],[236,374]]},
+  {name:"Middle river", points:[[63,254],[56,245],[44,250],[44,257],[54,268],[53,274],[45,279],[47,306],[48,314],[61,322],[65,330],[67,351],[92,376],[102,393],[146,398],[166,409],[176,408],[209,390],[221,390],[236,374],[246,374],[254,381],[279,391],[294,395],[320,403],[331,404],[351,391],[378,398],[394,395],[422,402],[450,410],[459,408],[476,413],[497,409],[514,420],[537,424],[550,421]]},
+  {name:"", points:[[55,433],[72,425],[78,408],[87,402],[100,393]]},
+  {name:"Southwest river", points:[[44,489],[85,495],[120,488],[142,505],[163,523],[180,522],[186,540],[193,546],[204,547]]},
+  {name:"Southeast river", points:[[277,534],[333,565],[343,576],[354,578],[366,590],[427,605]]},
+  {name:"", points:[[241,585],[250,610],[278,623]]},
+  {name:"", points:[[171,606],[196,602],[206,607],[224,621],[226,636],[236,640]]}
 ];
 const DENSE_ZONES = [
-  {name:"Galana River corridor", points:[[43,28],[56,28],[70,31],[76,33],[76,47],[64,47],[52,46],[43,43]]}
+  {name:"center cluster on the middle river", points:[[190,296],[240,318],[290,362],[338,372],[340,450],[336,535],[290,544],[255,522],[230,482],[210,466],[203,405],[182,350]]},
+  {name:"southwest cluster on the southern river", points:[[106,490],[150,494],[205,528],[250,545],[250,600],[200,604],[150,614],[110,598],[102,545]]}
 ];
 /* Optional: a link to the Exit Check (leave "" to show only a reminder). */
 const EXIT_CHECK_URL = "";
@@ -406,7 +411,7 @@ const MC1 = {
     {t:'The rivers keep lions and other predators away from the herds.',
      fb:'Not quite. Predators need water too, and lions often hunt near rivers. Think about what elephants need every single day.'},
     {t:'The roads follow the rivers, so elephants walk along the roads.',
-     fb:'Not quite. Turn on "Show river corridors" and compare: does the road follow the rivers?'},
+     fb:'Not quite. Elephants do not need roads to find food or water. Think about what they need every single day.'},
     {t:'The park boundary runs beside the rivers, so herds stay near the edge.',
      fb:'Not quite. Look again: most river corridors are deep inside the park, far from its edge.'}
   ]
@@ -486,6 +491,20 @@ function save(){
   saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }, 150);
 }
 
+/* ---------- Map geometry in percent (filled in once the map loads) ---------- */
+let RIVERS = [], ZONES = [];
+const SKETCH_RIVERS = [
+  {name:"Athi River",  points:[[18,4],[24,12],[31,21],[37,29],[42,35]]},
+  {name:"Tsavo River", points:[[12,76],[18,68],[25,59],[32,50],[38,42],[42,35]]},
+  {name:"Galana River",points:[[42,35],[50,38],[58,36],[66,39],[74,40],[83,38],[96,43]]},
+  {name:"Voi River",   points:[[46,78],[54,74],[62,71],[70,66],[80,61]]}
+];
+const SKETCH_ZONES = [
+  {name:"Galana River corridor", points:[[43,28],[56,28],[70,31],[76,33],[76,47],[64,47],[52,46],[43,43]]}
+];
+let imgW = 100, imgH = 100;   // pixel size of the map image (100 x 100 = already percent)
+const toPct = list => list.map(o => ({name:o.name, points:o.points.map(p => [p[0] / imgW * 100, p[1] / imgH * 100])}));
+
 /* ---------- Geometry ---------- */
 function area(poly){
   let a = 0;
@@ -517,10 +536,10 @@ function loopResult(){
   if (!L || L.length < 3) return {ok:false, empty:true};
   const a = area(L) / 100;              // percent of the map
   const c = centroid(L);
-  const hit = DENSE_ZONES.find(z => inside(c, z.points) || inside(centroid(z.points), L) ||
+  const hit = ZONES.find(z => inside(c, z.points) || inside(centroid(z.points), L) ||
     z.points.filter(p => inside(p, L)).length >= Math.ceil(z.points.length * 0.4));
-  const nearRiver = RIVER_PATHS.find(r => r.points.some(p => inside(p, L)));
-  return {ok: !!hit && a >= 1 && a <= 30, hit, a, nearRiver};
+  const nearRiver = RIVERS.find(r => r.name && r.points.some(p => inside(p, L)));
+  return {ok: !!hit && a >= 0.3 && a <= 30, hit, a, nearRiver};
 }
 function sortDone(){ return CARDS.every(c => state.s1.sort[c.id] === c.bin); }
 function mcOk(def, v){ const o = def.opts[Number(v)]; return !!(o && o.ok); }
@@ -568,7 +587,7 @@ function show(screen, focus){
   state.screen = screen; save();
   SCREENS.forEach(s => $('screen-' + s).classList.toggle('active', s === screen));
   if (screen === 'finish') renderFinish();
-  if (screen === 's1') sizeMap();
+  if (screen === 's1'){ sizeMap(); drawOverlay(); }
   updateProgress();
   if (focus){ window.scrollTo(0,0); const h = $('screen-' + screen).querySelector('[tabindex="-1"]'); if (h) h.focus({preventScroll:true}); }
 }
@@ -590,10 +609,10 @@ $('startOver').addEventListener('click', () => {
 let mapAspect = 4/3;       // width / height
 function sizeMap(){
   // Keep the whole map on screen: height at most ~58% of the window.
-  const maxH = Math.max(260, window.innerHeight * 0.52);
+  const maxH = Math.max(260, window.innerHeight * 0.58);
   $('mapFrame').style.maxWidth = Math.round(maxH * mapAspect) + 'px';
 }
-window.addEventListener('resize', sizeMap);
+window.addEventListener('resize', () => { sizeMap(); drawOverlay(); });
 
 /* Built-in sketch map (used only if MAP_IMAGE can't be loaded) */
 function rng(seed){ return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
@@ -622,7 +641,7 @@ function buildSketch(){
   // park
   svgEl('polygon', {points:pts(PARK), fill:'#e3d9a8', stroke:'#4a3f1c', 'stroke-width':2.5, 'stroke-dasharray':'8 4'}, s);
   // rivers
-  RIVER_PATHS.forEach(r => svgEl('polyline', {points:pts(r.points), fill:'none', stroke:'#4a86c5', 'stroke-width':2.5, 'stroke-linejoin':'round'}, s));
+  SKETCH_RIVERS.forEach(r => svgEl('polyline', {points:pts(r.points), fill:'none', stroke:'#4a86c5', 'stroke-width':2.5, 'stroke-linejoin':'round'}, s));
   // road
   svgEl('polyline', {points:pts([[6,10],[30,40],[46,62],[60,84],[66,100]]), fill:'none', stroke:'#555', 'stroke-width':3}, s);
   svgEl('polyline', {points:pts([[6,10],[30,40],[46,62],[60,84],[66,100]]), fill:'none', stroke:'#fff', 'stroke-width':1, 'stroke-dasharray':'6 5'}, s);
@@ -631,7 +650,7 @@ function buildSketch(){
   const along = (path, n, spread, from, to) => { for (let i = 0; i < n; i++){
     const p = pointOnPath(path, from + r() * (to - from)); const len = Math.hypot(p[2], p[3]) || 1;
     const off = (r() * 2 - 1) * spread; dots.push([p[0] - p[3] / len * off, p[1] + p[2] / len * off]); } };
-  const byName = n => RIVER_PATHS.find(x => x.name === n);
+  const byName = n => SKETCH_RIVERS.find(x => x.name === n);
   if (byName('Galana River')){ along(byName('Galana River').points, 75, 4.5, 0, 0.55); along(byName('Galana River').points, 16, 4, 0.55, 1); }
   if (byName('Tsavo River')) along(byName('Tsavo River').points, 22, 4, 0, 1);
   if (byName('Athi River')) along(byName('Athi River').points, 8, 4, 0, 1);
@@ -660,13 +679,16 @@ function initMap(){
     mapAspect = 4/3;
     $('mapFrame').insertBefore(buildSketch(), $('overlay'));
     $('mapAlt').textContent = SKETCH_ALT;
-    sizeMap();
+    imgW = imgH = 100; RIVERS = SKETCH_RIVERS; ZONES = SKETCH_ZONES;
+    sizeMap(); drawOverlay(); checkLoop(false);
   };
   img.addEventListener('load', () => {
     if (img.naturalWidth && img.naturalHeight) mapAspect = img.naturalWidth / img.naturalHeight;
     img.alt = MAP_ALT;
     $('mapAlt').textContent = MAP_ALT;
-    sizeMap();
+    imgW = img.naturalWidth || 100; imgH = img.naturalHeight || 100;
+    RIVERS = toPct(RIVER_PATHS); ZONES = toPct(DENSE_ZONES);
+    sizeMap(); drawOverlay(); checkLoop(false);
   });
   img.addEventListener('error', useSketch);
   if (MAP_IMAGE) img.src = MAP_IMAGE; else useSketch();
@@ -680,15 +702,17 @@ function drawOverlay(){
   const P = arr => arr.map(p => p[0].toFixed(2) + ',' + p[1].toFixed(2)).join(' ');
   const labels = $('riverLabels'); labels.innerHTML = '';
   if (state.s1.rivers){
-    RIVER_PATHS.forEach(r => {
-      svgEl('polyline', {points:P(r.points), fill:'none', stroke:'#1e88e5', 'stroke-opacity':.38, 'stroke-width':30, 'stroke-linecap':'round', 'stroke-linejoin':'round', 'vector-effect':'non-scaling-stroke'}, ov);
+    const band = Math.max(10, Math.round(($('overlay').getBoundingClientRect().width || 400) * 0.035));
+    RIVERS.forEach(r => {
+      svgEl('polyline', {points:P(r.points), fill:'none', stroke:'#1e88e5', 'stroke-opacity':.38, 'stroke-width':band, 'stroke-linecap':'round', 'stroke-linejoin':'round', 'vector-effect':'non-scaling-stroke'}, ov);
       svgEl('polyline', {points:P(r.points), fill:'none', stroke:'#0d47a1', 'stroke-width':2, 'stroke-dasharray':'6 4', 'vector-effect':'non-scaling-stroke'}, ov);
+      if (!r.name) return;
       const mid = r.points[Math.floor(r.points.length / 2)];
       const l = document.createElement('span'); l.className = 'river-label'; l.textContent = '💧 ' + r.name;
       l.style.left = mid[0] + '%'; l.style.top = mid[1] + '%'; labels.appendChild(l);
     });
   }
-  if (CALIB) DENSE_ZONES.forEach(z => svgEl('polygon', {points:P(z.points), fill:'#f0f', 'fill-opacity':.15, stroke:'#909', 'stroke-width':1.5, 'vector-effect':'non-scaling-stroke'}, ov));
+  if (CALIB) ZONES.forEach(z => svgEl('polygon', {points:P(z.points), fill:'#f0f', 'fill-opacity':.15, stroke:'#909', 'stroke-width':1.5, 'vector-effect':'non-scaling-stroke'}, ov));
   const L = drawing || (kbdPts.length ? kbdPts : state.s1.loop);
   if (L && L.length > 1){
     const closed = !drawing && !kbdPts.length;
@@ -709,18 +733,18 @@ function finishLoop(pts){
   }
   state.s1.loop = simplify(pts, 60);
   save(); drawOverlay(); checkLoop(true);
-  if (CALIB) $('calibOut').value = JSON.stringify(simplify(pts, 14));
+  if (CALIB) $('calibOut').value = JSON.stringify(simplify(pts, 14).map(p => [Math.round(p[0] * imgW / 100), Math.round(p[1] * imgH / 100)]));
 }
 function checkLoop(announce){
   const res = loopResult(), fb = $('loopFb');
   if (res.empty){ setFb(fb, '', ''); updateProgress(); return; }
   if (res.ok){
-    const extra = state.s1.rivers ? ' Look at the river corridors: your loop sits right on the ' + res.hit.name.replace(' corridor','') + '. Herds crowd where there is water and green plants.'
+    const extra = state.s1.rivers ? ' Look at the river corridors: a river runs right through your loop (the ' + res.hit.name + '). Herds crowd where there is water and green plants.'
                                   : ' Now press "Show river corridors". What runs through your loop?';
     setFb(fb, 'ok', '✓ Yes! That is where the herds are packed most tightly (your loop covers about ' + Math.max(1, Math.round(res.a)) + '% of the map).' + extra);
   } else if (res.a > 30){
     setFb(fb, 'bad', 'Your loop covers about ' + Math.round(res.a) + '% of the map. "Densest" means the most herds in the least space. Draw a tighter loop around the spot where the dots are packed closest together.');
-  } else if (res.a < 1){
+  } else if (res.a < 0.3){
     setFb(fb, 'bad', 'That loop is very small. Draw around the whole crowded area, not just one or two herds.');
   } else if (res.nearRiver){
     setFb(fb, 'bad', 'Good thinking: there are herds near the ' + res.nearRiver.name + '. But there is another place where the dots are packed even more tightly. Compare a few areas, then draw again.');
